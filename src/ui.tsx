@@ -292,11 +292,17 @@ export function Nav() {
     <>
       <nav className="sticky top-0 z-30 border-b border-ink/10 bg-paper/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-3 px-[var(--gutter)] py-2 dt:py-3">
-          <Link to="/" className="shrink-0 whitespace-nowrap font-serif text-[clamp(1.1rem,4.6vw,1.6rem)] leading-none tracking-[-0.02em] hover:opacity-60">
-            Mansi Shah
-          </Link>
+          {/* The home page says the name in its own hero, so the bar doesn't
+              repeat it there. Everywhere else it is the way back. */}
+          {!home && (
+            <Link to="/" className="shrink-0 whitespace-nowrap font-serif text-[clamp(1.1rem,4.6vw,1.6rem)] leading-none tracking-[-0.02em] hover:opacity-60">
+              Mansi Shah
+            </Link>
+          )}
 
-          <div className="flex items-center gap-2 dt:gap-3">
+          {/* ml-auto, so the group stays right whether or not the name is
+              there to push it. */}
+          <div className="ml-auto flex items-center gap-2 dt:gap-3">
             {/* One segmented control, the way the wireframe has it: the two
                 views sit in a single pill so the active one is obvious. */}
             <div className="flex shrink-0 items-center rounded-full border border-ink/12 bg-ink/[0.04] p-1">
