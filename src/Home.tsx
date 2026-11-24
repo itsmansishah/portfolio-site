@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ABOUT, CATEGORIES, CONTACT, PROJECTS, type Category, type Project } from "./content";
+import Rolodex from "./Rolodex";
 import {
   EmbedModal,
   LABEL,
@@ -18,7 +19,11 @@ const WRAP = "mx-auto w-full max-w-[1100px] px-[var(--gutter)]";
 
 function Hero() {
   return (
-    <header id="top" className={`${WRAP} pt-[max(2.5rem,10vw)] dt:pt-20`}>
+    <header
+      id="top"
+      className={`${WRAP} grid items-center gap-[max(2rem,8vw)] pt-[max(2.5rem,10vw)] dt:grid-cols-12 dt:gap-10 dt:pt-20`}
+    >
+      <div className="dt:col-span-7">
       <h1
         className="rise font-serif text-display leading-[0.98] tracking-[-0.03em]"
         style={delay(60)}
@@ -49,6 +54,11 @@ function Hero() {
         <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent" />
         <span className={`${LABEL} text-ink/60`}>Based in New York</span>
       </p>
+      </div>
+
+      {/* The rolodex: smaller and centred on a phone, filling the right of
+          the hero on a desktop. */}
+      <Rolodex className="rise mx-auto w-[min(72%,16rem)] dt:col-span-5 dt:mx-0 dt:ml-auto dt:w-[min(100%,24rem)]" />
     </header>
   );
 }

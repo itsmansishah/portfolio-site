@@ -438,3 +438,23 @@ export const CONTACT = {
   linkedinLabel: "Linkedin",
   resumeUrl: "/Mansi_Shah_Resume.pdf",
 };
+
+/** The hero's photo rolodex: each picture cuts itself into its own shape,
+ *  tilts a little, and hands over to the next about once a second.
+ *  `tilt` is where the card rests; `swing` is how far back it starts. */
+export type RolodexCard = {
+  src: string;
+  alt: string;
+  shape: "cloud" | "clover" | "egg" | "ticket" | "arch";
+  tilt: number;
+  swing: number;
+};
+
+// TODO: swap src for the five photos — the shapes and timing are set.
+export const ROLODEX: RolodexCard[] = [
+  { src: "/portrait.jpg", alt: "Mansi Shah", shape: "cloud", tilt: -3, swing: 9 },
+  { src: "/portrait.jpg", alt: "Mansi Shah", shape: "clover", tilt: 4, swing: -10 },
+  { src: "/portrait.jpg", alt: "Mansi Shah", shape: "egg", tilt: -2, swing: 8 },
+  { src: "/portrait.jpg", alt: "Mansi Shah", shape: "ticket", tilt: 3, swing: -9 },
+  { src: "/portrait.jpg", alt: "Mansi Shah", shape: "arch", tilt: -4, swing: 10 },
+];
