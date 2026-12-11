@@ -9,11 +9,16 @@ import {
   CASE_STUDIES,
   CONTACT,
   type CaseStudy as CaseStudyType,
+  type Decision as DecisionType,
   type FactCard,
+  type Phone as PhoneType,
   type Panel as PanelType,
   type Preview as PreviewType,
   type Reflection as ReflectionType,
+  type Progression as ProgressionType,
   type Section as SectionType,
+  type Step as StepType,
+  type Swatch as SwatchType,
   type Timeline as TimelineType,
   type Shot as ShotType,
 } from "./content";
@@ -27,6 +32,15 @@ const COPY =
   "font-mono text-body leading-relaxed hyphens-none [overflow-wrap:normal]";
 const MEASURE = "max-w-[70ch]";
 const MEASURE_TIGHT = "max-w-[50ch]"; // the narrative copy
+// One step under HEADING, for the h3s inside a section.
+const SUBHEADING =
+  "font-sans text-[calc(var(--text-body)*1.6)] font-semibold leading-[1.2] tracking-[-0.01em]";
+// Static class names, so Tailwind can see every column count it has to build.
+const CARD_COLS: Record<number, string> = {
+  1: "dt:grid-cols-1",
+  2: "dt:grid-cols-2",
+  3: "dt:grid-cols-3",
+};
 
 /** A mock. Until the export lands it holds its space as a labelled frame, so
  *  dropping the real image in never moves the layout. */
@@ -171,6 +185,254 @@ function AssistButton() {
         <img src="/sparkle.svg" alt="" className="w-[46%]" />
       </span>
     </span>
+  );
+}
+
+/** A phone screen in its device frame. Like `Shot`, it holds its space as a
+ *  labelled frame until the export lands, so nothing moves when it arrives. */
+function PhoneShot({ phone, dark = false }: { phone: PhoneType; dark?: boolean }) {
+  const [failed, setFailed] = useState(false);
+  const frame = `overflow-hidden rounded-[1.4rem] border ${
+    dark ? "border-paper/20 bg-paper/5" : "border-ink/12 bg-ink/[0.04]"
+  } shadow-[0_28px_56px_-32px_rgba(16,16,16,0.55)] dt:rounded-[1.75rem]`;
+
+  if (phone.src && !failed) {
+    return (
+      <div className={frame}>
+        <img
+          src={phone.src}
+          alt={phone.label}
+          onError={() => setFailed(true)}
+          // Anchored to the top: a phone screen's header is the part that
+          // identifies it, so that is the part a tight crop should keep.
+          className="block aspect-[390/844] w-full object-cover object-top"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`${frame} flex aspect-[390/844] items-center justify-center px-2 text-center`}
+    >
+      <span className={`${LABEL} ${dark ? "text-paper/40" : "text-ink/35"}`}>
+        {phone.label}
+      </span>
+    </div>
+  );
+}
+
+/** A row of phone screens, sized so two or three still read on a phone. */
+function Phones({
+  phones,
+  dark = false,
+  className = "",
+}: {
+  phones: PhoneType[];
+  dark?: boolean;
+  className?: string;
+}) {
+  const cap = phones.length === 1 ? "max-w-[15rem]" : "max-w-[13rem]";
+
+  return (
+    <div
+      className={`flex items-end justify-center gap-[max(0.6rem,2.4vw)] dt:gap-4 ${className}`}
+    >
+      {phones.map((phone, i) => (
+        <div key={`${phone.label}-${i}`} className={`min-w-0 flex-1 ${cap}`}>
+          <PhoneShot phone={phone} dark={dark} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The project's palette, as a row of swatches with their names and hexes. */
+function Palette({ palette }: { palette: SwatchType[] }) {
+  return (
+    <div className="mt-6 grid grid-cols-3 gap-[max(0.6rem,2.4vw)] dt:mt-8 dt:grid-cols-6 dt:gap-4">
+      {palette.map((swatch) => (
+        <div key={swatch.hex}>
+          <div
+            className="h-[max(3.25rem,13vw)] rounded-lg border border-ink/10 dt:h-16"
+            style={{ background: swatch.hex }}
+          />
+          <p className={`${LABEL} mt-2.5 text-ink/70`}>{swatch.name}</p>
+          <p className={`${LABEL} mt-1 text-ink/35`}>{swatch.hex}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** One lettered decision: problem, decision, why, with the screens beside it.
+ *  They alternate sides down the page, the way the mockup has them. */
+function DecisionBlock({
+  decision,
+  flip,
+}: {
+  decision: DecisionType;
+  flip: boolean;
+}) {
+  return (
+    <div className="grid items-center gap-8 dt:grid-cols-2 dt:gap-14">
+      <div className={`min-w-0 ${flip ? "dt:order-last" : ""}`}>
+        {decision.phones && <Phones phones={decision.phones} />}
+      </div>
+
+      <div>
+        <p className="font-serif text-[calc(var(--text-body)*1.6)] leading-none text-ink/35">
+          {decision.letter}
+        </p>
+        <h3 className={`${SUBHEADING} mt-2`}>{decision.title}</h3>
+
+        <div className="mt-6 space-y-5">
+          {decision.rows.map((row) => (
+            <div key={row.label}>
+              <p className={`${LABEL} text-ink/40`}>{row.label}</p>
+              <p className={`${COPY} ${MEASURE_TIGHT} mt-1.5 text-ink/75`}>
+                {row.body}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The Bingo palette, used inside the drawn panels below so they read as that
+ *  product rather than as this site. */
+const BINGO = { go: "#7DBDB7", make: "#F0B3C4", move: "#CBD28B" };
+
+/** A skeleton line inside a drawn panel. */
+function Bar({ w, ink = false }: { w: string; ink?: boolean }) {
+  return (
+    <div
+      className={`mt-[6px] h-[6px] rounded-full ${ink ? "bg-ink/80" : "bg-ink/12"}`}
+      style={{ width: w }}
+    />
+  );
+}
+
+function Pill({ children, tint }: { children: string; tint?: string }) {
+  return (
+    <span
+      className="mb-1.5 mr-1.5 inline-block rounded-full border border-ink/10 px-2 py-[3px] font-mono text-[max(8px,2.1vw)] font-medium leading-tight dt:text-[9px]"
+      style={tint ? { background: tint, borderColor: "transparent" } : undefined}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** One panel of the abstract-to-concrete run. Only the last is a screenshot;
+ *  the rest are drawn, so the row never waits on an export. */
+function StepPanel({ step }: { step: StepType }) {
+  if (step.kind === "phone" && step.phone) {
+    return <PhoneShot phone={step.phone} />;
+  }
+
+  const shell =
+    "aspect-[390/844] w-full overflow-hidden rounded-[1.4rem] dt:rounded-[1.75rem]";
+
+  if (step.kind === "quote") {
+    return (
+      <div
+        className={`${shell} flex items-center justify-center border-2 border-dashed border-ink/20 px-[max(0.75rem,3vw)] text-center dt:px-5`}
+      >
+        <p className="font-serif text-[calc(var(--text-body)*1.5)] italic leading-tight text-ink/55">
+          {step.quote}
+        </p>
+      </div>
+    );
+  }
+
+  const card = `${shell} border border-ink/12 bg-white px-[max(0.7rem,2.8vw)] py-[max(0.8rem,3.2vw)] shadow-[0_28px_56px_-34px_rgba(16,16,16,0.45)] dt:px-4 dt:py-4`;
+
+  // The PRD: a heading, prose, and the decisions it pinned down.
+  if (step.kind === "doc") {
+    return (
+      <div className={card} aria-hidden="true">
+        <Bar w="46%" ink />
+        <div className="mt-2">
+          <Bar w="100%" />
+          <Bar w="92%" />
+          <Bar w="70%" />
+        </div>
+        <div className="mt-4">
+          <Pill tint={BINGO.go}>Cards</Pill>
+          <Pill tint={BINGO.make}>Groups</Pill>
+          <Pill tint={BINGO.move}>You</Pill>
+        </div>
+        <div className="mt-1">
+          <Bar w="100%" />
+          <Bar w="84%" />
+          <Bar w="96%" />
+        </div>
+        <div className="mt-4">
+          <Pill>Link-only invites</Pill>
+          <Pill>Account to view</Pill>
+        </div>
+        <div className="mt-1">
+          <Bar w="88%" />
+          <Bar w="60%" />
+        </div>
+      </div>
+    );
+  }
+
+  // The structure: the 5\u00d75 card with its free space, over the launch tabs.
+  return (
+    <div className={`${card} flex flex-col`} aria-hidden="true">
+      <Bar w="50%" ink />
+      <div className="mt-4 grid grid-cols-5 gap-[3px]">
+        {Array.from({ length: 25 }, (_, i) => (
+          <div
+            key={i}
+            className={`aspect-square rounded-[3px] ${
+              i === 12 ? "bg-ink/20" : "bg-ink/[0.07]"
+            }`}
+          />
+        ))}
+      </div>
+      <div className="mt-auto flex gap-2">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="h-[8px] flex-1 rounded-full bg-ink/12" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The run itself: a scale from one end to the other, then the panels. */
+function ProgressionRow({ progression }: { progression: ProgressionType }) {
+  return (
+    <div className="mt-[max(2rem,8vw)] dt:mt-10">
+      <div className="flex items-center gap-3.5">
+        <span className={`${LABEL} shrink-0 text-ink/40`}>{progression.from}</span>
+        <span
+          aria-hidden="true"
+          className="h-[2px] flex-1 rounded-full bg-[linear-gradient(90deg,rgba(16,16,16,0.12),rgba(16,16,16,0.85))]"
+        />
+        <span className={`${LABEL} shrink-0`}>{progression.to}</span>
+      </div>
+
+      {/* Two across on a phone: four would leave each panel too narrow to
+          read as a screen. */}
+      <div className="mt-[max(1.5rem,6vw)] grid grid-cols-2 gap-[max(1rem,4vw)] dt:mt-7 dt:grid-cols-4 dt:gap-5">
+        {progression.steps.map((step) => (
+          <div key={step.num}>
+            <StepPanel step={step} />
+            <p className={`${LABEL} mt-4 text-ink/40`}>{step.num}</p>
+            <p className="mt-1.5 font-serif text-[calc(var(--text-body)*1.45)] leading-snug tracking-[-0.01em]">
+              {step.title}
+            </p>
+            <p className={`${COPY} mt-1 text-ink/55`}>{step.caption}</p>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -328,6 +590,9 @@ function Section({
   const pad = `${
     lead ? "pt-[max(5rem,16vw)] dt:pt-32" : "pt-[max(3.5rem,11vw)] dt:pt-24"
   } pb-[max(3.5rem,11vw)] dt:pb-24`;
+  const kicker = section.kicker ? (
+    <p className={`${LABEL} mb-3 text-[#6d28d9]`}>{section.kicker}</p>
+  ) : null;
   const heading = <h2 className={HEADING}>{section.title}</h2>;
   const body = section.body?.length ? (
     <div className="space-y-3">
@@ -341,23 +606,142 @@ function Section({
       ))}
     </div>
   ) : null;
+  const note = section.note ? (
+    <p className={`${COPY} ${MEASURE} mt-6 text-ink/55 dt:mt-8`}>{section.note}</p>
+  ) : null;
+  const cta = section.cta ? (
+    <a
+      href={section.cta.url}
+      className={`${LABEL} mt-[max(2rem,8vw)] inline-flex items-center gap-2 rounded-full bg-ink px-[max(1.5rem,6vw)] py-[max(0.85rem,3.4vw)] text-paper transition hover:opacity-80 dt:mt-10 dt:px-7 dt:py-4`}
+    >
+      {section.cta.label} <span aria-hidden="true">&rarr;</span>
+    </a>
+  ) : null;
 
-  // A heading over numbered cards — the principles behind the work.
-  if (section.cards?.length) {
+  // The dark band: a beat set apart from the paper, full bleed.
+  if (section.layout === "band") {
+    return (
+      <section className="bg-[linear-gradient(180deg,#23333f_0%,#151e25_45%,#06080b_100%)] py-[max(3rem,12vw)] text-paper dt:py-24">
+        <div
+          className={`${WRAP} grid items-center gap-[max(2.5rem,10vw)] dt:grid-cols-2 dt:gap-14`}
+        >
+          <div>
+            {section.kicker && (
+              <p className={`${LABEL} text-spark`}>{section.kicker}</p>
+            )}
+            <h2 className={`${HEADING} mt-4`}>{section.title}</h2>
+
+            {section.body?.map((para) => (
+              <p
+                key={para.slice(0, 24)}
+                className={`${COPY} ${MEASURE_TIGHT} mt-4 text-paper/65`}
+              >
+                {para}
+              </p>
+            ))}
+
+            {section.list && (
+              <ul className={`${COPY} mt-5 space-y-2 text-paper`}>
+                {section.list.map((item) => (
+                  <li key={item} className="flex gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="mt-[0.6em] size-[5px] shrink-0 rounded-full bg-spark"
+                    />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {section.cta && (
+              <a
+                href={section.cta.url}
+                className={`${LABEL} mt-[max(1.75rem,7vw)] inline-flex items-center gap-2 rounded-full bg-paper px-[max(1.5rem,6vw)] py-[max(0.85rem,3.4vw)] text-ink transition hover:opacity-80 dt:mt-8 dt:px-7 dt:py-4`}
+              >
+                {section.cta.label} <span aria-hidden="true">&rarr;</span>
+              </a>
+            )}
+          </div>
+
+          {section.phones && <Phones phones={section.phones} dark />}
+        </div>
+      </section>
+    );
+  }
+
+  // Lettered decisions, alternating down the page.
+  if (section.decisions?.length) {
     return (
       <section className={`${WRAP} ${pad} rise`}>
+        {kicker}
         {heading}
-        <div className="mt-6 grid gap-3 dt:mt-8 dt:grid-cols-4 dt:gap-4">
-          {section.cards.map((card) => (
-            <div key={card.num} className="rounded-xl bg-ink/[0.045] px-5 py-5">
-              <p className={`${LABEL} text-[#6d28d9]`}>{card.num}</p>
-              <p className="mt-3 font-serif text-[calc(var(--text-body)*1.45)] leading-snug tracking-[-0.01em]">
-                {card.title}
-              </p>
-              <p className={`${COPY} mt-3 text-ink/60`}>{card.body}</p>
-            </div>
+        {body && <div className="mt-4">{body}</div>}
+        <div className="mt-[max(3rem,12vw)] space-y-[max(4rem,16vw)] dt:mt-20 dt:space-y-24">
+          {section.decisions.map((decision, i) => (
+            <DecisionBlock
+              key={decision.letter}
+              decision={decision}
+              flip={i % 2 === 1}
+            />
           ))}
         </div>
+      </section>
+    );
+  }
+
+  // The abstract-to-concrete run.
+  if (section.progression) {
+    return (
+      <section className={`${WRAP} ${pad} rise`}>
+        {kicker}
+        {heading}
+        {body && <div className="mt-4">{body}</div>}
+        <ProgressionRow progression={section.progression} />
+        {cta}
+        {note}
+      </section>
+    );
+  }
+
+  // A heading over a swatch row, a set of cards, or both.
+  if (section.cards?.length || section.palette) {
+    const count = section.cards?.length ?? 0;
+    const cols = CARD_COLS[count] ?? "dt:grid-cols-4";
+
+    return (
+      <section className={`${WRAP} ${pad} rise`}>
+        {kicker}
+        {heading}
+        {body && <div className="mt-4">{body}</div>}
+
+        {section.palette && <Palette palette={section.palette} />}
+
+        {section.cards?.length ? (
+          <div className={`mt-6 grid gap-3 dt:mt-8 ${cols} dt:gap-4`}>
+            {section.cards.map((card) => (
+              <div
+                key={card.title}
+                className="rounded-xl bg-ink/[0.045] px-5 py-5"
+              >
+                {card.num && (
+                  <p className={`${LABEL} text-[#6d28d9]`}>{card.num}</p>
+                )}
+                <p
+                  className={`font-serif text-[calc(var(--text-body)*1.45)] leading-snug tracking-[-0.01em] ${
+                    card.num ? "mt-3" : ""
+                  }`}
+                >
+                  {card.title}
+                </p>
+                <p className={`${COPY} mt-3 text-ink/60`}>{card.body}</p>
+              </div>
+            ))}
+          </div>
+        ) : null}
+
+        {cta}
+        {note}
       </section>
     );
   }
@@ -366,6 +750,7 @@ function Section({
   if (section.panel) {
     return (
       <section className={`${WRAP} ${pad} rise`}>
+        {kicker}
         {heading}
         {section.subtitle && (
           <p className={`${COPY} mt-3 text-ink/60`}>{section.subtitle}</p>
@@ -382,17 +767,22 @@ function Section({
     // the paragraph reads as its caption. Desktop keeps copy above the mock.
     return (
       <section className={`${WRAP} ${pad} rise flex flex-col text-center`}>
-        <div className={`mx-auto ${MEASURE}`}>{heading}</div>
+        <div className={`mx-auto ${MEASURE}`}>
+          {kicker}
+          {heading}
+        </div>
         {section.shot && (
           <div className="order-2 mt-8 dt:order-3 dt:mt-12">
             <Shot shot={section.shot} ratio="aspect-[16/9]" />
           </div>
         )}
-        <div
-          className={`order-3 mx-auto mt-8 ${MEASURE} [&_p]:mx-auto dt:order-2 dt:mt-4`}
-        >
-          {body}
-        </div>
+        {body && (
+          <div
+            className={`order-3 mx-auto mt-8 ${MEASURE} [&_p]:mx-auto dt:order-2 dt:mt-4`}
+          >
+            {body}
+          </div>
+        )}
       </section>
     );
   }
@@ -408,14 +798,14 @@ function Section({
         <div className={`min-w-0 ${shotLeft ? "" : "dt:order-last"}`}>
           {section.preview ? (
             <PreviewTable preview={section.preview} />
+          ) : section.phones ? (
+            <Phones phones={section.phones} />
           ) : (
             section.shot && <Shot shot={section.shot} />
           )}
         </div>
         <div>
-          {section.kicker && (
-            <p className={`${LABEL} mb-3 text-[#6d28d9]`}>{section.kicker}</p>
-          )}
+          {kicker}
           {heading}
           <div className="mt-4">{body}</div>
         </div>
@@ -474,6 +864,12 @@ function ReflectionBlock({ reflection }: { reflection: ReflectionType }) {
           </div>
         ))}
       </div>
+
+      {reflection.note && (
+        <p className={`${COPY} ${MEASURE} mt-[max(2.5rem,10vw)] text-ink/55 dt:mt-12`}>
+          {reflection.note}
+        </p>
+      )}
     </section>
   );
 }
@@ -606,6 +1002,8 @@ export default function CaseStudy({ study }: { study: CaseStudyType }) {
 
           {study.summary.panel ? (
             <Panel panel={study.summary.panel} />
+          ) : study.summary.phones ? (
+            <Phones phones={study.summary.phones} dark />
           ) : (
             study.summary.shot && <Shot shot={study.summary.shot} dark />
           )}

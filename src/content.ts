@@ -59,6 +59,46 @@ export type Preview = {
   chip?: string;
 };
 
+/** A phone screen, shown in a rounded device frame. Until the export lands
+ *  it holds its space as a labelled frame, like `Shot` does. */
+export type Phone = {
+  src?: string;
+  /** Shown in the placeholder frame, and used as the alt text. */
+  label: string;
+};
+
+/** One lettered decision in a case study: the problem, what I chose, and why,
+ *  with the screens it produced alongside. */
+export type Decision = {
+  letter: string;
+  title: string;
+  rows: { label: string; body: string }[];
+  phones?: Phone[];
+};
+
+/** One step of an abstract-to-concrete run. Three of the four panels are
+ *  drawn rather than exported, so the row never waits on an asset. */
+export type Step = {
+  num: string;
+  title: string;
+  caption: string;
+  /** "quote" is the dashed idea card, "doc" the PRD skeleton, "grid" the 5\u00d75
+   *  card, "phone" a real screenshot. */
+  kind: "quote" | "doc" | "grid" | "phone";
+  quote?: string;
+  phone?: Phone;
+};
+
+/** The run itself, under a scale from one end to the other. */
+export type Progression = {
+  from: string;
+  to: string;
+  steps: Step[];
+};
+
+/** A colour in a project's palette. */
+export type Swatch = { name: string; hex: string };
+
 /** A story beat. It carries a mock, a panel, a preview table or a set of
  *  numbered cards — whichever the section needs. */
 export type Section = {
@@ -69,8 +109,24 @@ export type Section = {
   shot?: Shot;
   panel?: Panel;
   preview?: Preview;
-  cards?: { num: string; title: string; body: string }[];
-  layout?: "shot-right" | "shot-left" | "wide";
+  /** `num` doubles as the card's label — a number, or a word like "Scope". */
+  cards?: { num?: string; title: string; body: string }[];
+  /** A row of phone screens, in place of a single mock. */
+  phones?: Phone[];
+  /** Lettered problem / decision / why blocks, alternating left and right. */
+  decisions?: Decision[];
+  /** A swatch row above whatever else the section carries. */
+  palette?: Swatch[];
+  /** The abstract-to-concrete run of panels. */
+  progression?: Progression;
+  /** Bulleted beats — only on the dark band. */
+  list?: string[];
+  /** A single call to action — only on the dark band. */
+  cta?: { label: string; url: string };
+  /** A closing line under the section, set quiet. */
+  note?: string;
+  /** "band" sets the section on the dark gradient, full bleed. */
+  layout?: "shot-right" | "shot-left" | "wide" | "band";
 };
 
 /** The dark band of where a project stands, as a dated run of steps. */
@@ -87,6 +143,8 @@ export type Reflection = {
   kicker: string;
   title: string;
   cards: { label: string; title: string; body: string }[];
+  /** A quiet closing line under the cards. */
+  note?: string;
 };
 
 export type CaseStudy = {
@@ -100,6 +158,7 @@ export type CaseStudy = {
     list?: string[];
     shot?: Shot;
     panel?: Panel;
+    phones?: Phone[];
   };
   sections?: Section[];
   outcome?: { figure: string; caption: string; body: string };
@@ -172,6 +231,19 @@ export const PROJECTS: Project[] = [
     category: "Side Quests",
     href: "/races",
     videoSrc: "/race-receipts.webm",
+  },
+  {
+    num: "/05",
+    name: "Bingo",
+    blurb:
+      "A web app where a year of goals becomes a 5 by 5 card you share with your sisters and friends \u2014 from a loose idea to a clickable prototype and a build-ready spec.",
+    meta: ["0-1", "Prototype", "Design System"],
+    role: "Product Designer",
+    company: "Side Quest",
+    year: "2026",
+    category: "Side Quests",
+    caseStudySlug: "bingo",
+    mockSrc: "/bingo/thumbnail.png",
   },
 ];
 
@@ -378,6 +450,261 @@ export const CASE_STUDIES: CaseStudy[] = [
           body: "Seeing it meant stepping back from screens to ask what mental model the system was actually asking people to hold.",
         },
       ],
+    },
+  },
+  {
+    slug: "bingo",
+    title: "Bingo",
+    subtitle: "Twenty-five things you want to do this year.",
+    cards: [
+      { label: "Role", headline: "Product Designer", meta: "Solo, self-initiated" },
+      { label: "Timeline", headline: "Dec 2026" },
+      { label: "Platform", items: ["Web app (installable)", "iOS app later"] },
+      {
+        label: "Tools",
+        items: ["Claude for exploration and prototype", "Claude Code for build"],
+      },
+    ],
+    summary: {
+      kicker: "A shared goal card",
+      body: "I designed Bingo, a web app where a year of goals becomes a 5 by 5 card you share with your sisters and friends. This is how I got from a loose idea to a clickable prototype and a build-ready spec.",
+      phones: [
+        { src: "/bingo/goal-page.png", label: "Goal page" },
+        { src: "/bingo/saved-card.png", label: "Saved card" },
+        { src: "/bingo/check-in.png", label: "Check-in sheet" },
+      ],
+    },
+    sections: [
+      {
+        kicker: "01 \u2014 The problem",
+        title:
+          "Goal apps feel like homework. I wanted one that feels like a game you play with people you love.",
+        body: [
+          "It started with a question: what if a year of goals felt like a game you play with the people you love, instead of a list you owe yourself? Bingo had the right shape. Twenty-five squares, a free space in the middle, and a win that comes from doing a mix of things rather than one thing perfectly.",
+          "I wanted to build the version I\u2019d actually open, and share with my sisters and friends.",
+        ],
+        cards: [
+          {
+            title: "Warm, not competitive",
+            body: "The card is shared to cheer each other on, not to rank anyone.",
+          },
+          {
+            title: "Small enough to finish",
+            body: "Twenty-four squares and one free square. A bingo is a milestone you can reach.",
+          },
+          {
+            title: "A place for memories",
+            body: "Each check-in can hold a note, a photo or a voice memo, so the card turns into a keepsake.",
+          },
+        ],
+      },
+      {
+        kicker: "02 \u2014 Grounding the work",
+        title: "I wrote the PRD first, so every screen had something to answer to.",
+        progression: {
+          from: "Abstract",
+          to: "Concrete",
+          steps: [
+            {
+              num: "01",
+              title: "Idea",
+              caption: "One sentence",
+              kind: "quote",
+              quote: "A year of goals, played with people I love.",
+            },
+            { num: "02", title: "PRD", caption: "Scope and rules", kind: "doc" },
+            {
+              num: "03",
+              title: "Structure",
+              caption: "Tabs and a 5\u00d75 grid",
+              kind: "grid",
+            },
+            {
+              num: "04",
+              title: "Screens",
+              caption: "Designed to match",
+              kind: "phone",
+              phone: { src: "/bingo/saved-card.png", label: "The finished card screen" },
+            },
+          ],
+        },
+      },
+      {
+        kicker: "03 \u2014 Exploring directions",
+        title: "Developing design & direction.",
+        shot: { src: "/bingo/directions.png", label: "DIRECTIONS.PNG" },
+        layout: "wide",
+      },
+      {
+        kicker: "04 \u2014 Key decisions",
+        title: "Four problems that shaped the product.",
+        decisions: [
+          {
+            letter: "A",
+            title: "Long goals don\u2019t fit in a square.",
+            rows: [
+              {
+                label: "Problem",
+                body: "People write goals like \u201cRun a half marathon in under two hours\u201d, but a square holds about 18 characters.",
+              },
+              {
+                label: "Decision",
+                body: "A short title lives on the square. The full goal becomes the description on its own goal page, where the memories live. The short title is made automatically and can be edited.",
+              },
+              {
+                label: "Why",
+                body: "The card stays readable at a glance and the goal keeps its full meaning. The goal page borrows the check-in rhythm from How We Feel.",
+              },
+            ],
+            phones: [
+              { src: "/bingo/add-square.png", label: "Add a square sheet" },
+              { src: "/bingo/goal-page.png", label: "Goal page" },
+            ],
+          },
+          {
+            letter: "B",
+            title: "Editing and checking in shouldn\u2019t collide.",
+            rows: [
+              {
+                label: "Problem",
+                body: "If you can move squares while checking them off, a stray tap can reshuffle your year.",
+              },
+              {
+                label: "Decision",
+                body: "A separate Edit mode. Check-ins pause while you edit. You can drag squares, fill every empty square with ideas, or shuffle. Shuffle is all or nothing, with Undo.",
+              },
+              {
+                label: "Why",
+                body: "Two clear states are easier to trust than one clever one. Making shuffle all-or-nothing kept the control simple, and drag stays for people who want to place every square.",
+              },
+            ],
+            phones: [
+              { src: "/bingo/edit-mode.png", label: "Edit mode" },
+              { src: "/bingo/fill-squares.png", label: "Fill empty squares sheet" },
+            ],
+          },
+          {
+            letter: "C",
+            title: "Too many buttons on the card.",
+            rows: [
+              {
+                label: "Problem",
+                body: "Edit and Share sat next to each other and repeated what the menu already did.",
+              },
+              {
+                label: "Decision",
+                body: "One ellipsis menu holds Share, Switch card, New card, Rename, Sharing settings and Delete. Edit stays beside it on the phone. On desktop it moved into the menu.",
+              },
+              {
+                label: "Why",
+                body: "Fewer controls means a calmer card. Review comments on the screens caught the redundancy, so it was cut.",
+              },
+            ],
+            phones: [
+              { src: "/bingo/card-menu.png", label: "Card menu" },
+              { src: "/bingo/group-page.png", label: "Group page" },
+            ],
+          },
+        ],
+      },
+      {
+        kicker: "05 \u2014 Decision D \u00b7 Color",
+        title: "Making it feel like Bingo, not like a word game.",
+        body: [
+          "My first palette looked too close to the daily puzzle games people already know. I moved to a teal, pink, moss and coral set with a plum-black ink and checked every pairing for contrast.",
+        ],
+        palette: [
+          { name: "Paper", hex: "#F3EEE9" },
+          { name: "Ink", hex: "#221A24" },
+          { name: "Go", hex: "#7DBDB7" },
+          { name: "Make", hex: "#F0B3C4" },
+          { name: "Move", hex: "#CBD28B" },
+          { name: "Taste", hex: "#F29A7F" },
+        ],
+        cards: [
+          {
+            num: "Measured contrast",
+            title: "Every pairing checked",
+            body: "Ink on paper 14.7:1. Muted text 5.3:1. Labels 4.9:1. Danger red on white 8.4:1. Ink on the four tints 7.8 to 10.6:1.",
+          },
+          {
+            num: "Open issue",
+            title: "Teal and moss sit close in lightness",
+            body: "Color-blind users need a second cue, so completed squares carry a check mark and each category has a name.",
+          },
+        ],
+      },
+      {
+        kicker: "06 \u2014 System",
+        title: "One small system, built to hand off.",
+        body: [
+          "Two typefaces, one ink, four category colors. A design system page holds tokens and component previews so the build matches the design.",
+        ],
+        cards: [
+          { num: "Typeface", title: "Newsreader", body: "Headlines and goal titles." },
+          { num: "Typeface", title: "Instrument Sans", body: "Interface and labels." },
+          {
+            num: "Radii",
+            title: "6 \u00b7 14 \u00b7 22 \u00b7 pill",
+            body: "Square 6, card 14, sheet 22, pill fully rounded.",
+          },
+        ],
+      },
+      {
+        kicker: "07 \u2014 Prototype",
+        title: "Not just screens: a card you can actually play.",
+        body: [
+          "Where I hadn\u2019t designed a screen yet, I filled the gap as a UX partner would: sign-in with an emailed code, build and shuffle, check-ins with voice memos, a bingo moment, groups, invites, and error and offline states.",
+        ],
+        list: [
+          "Add a goal and watch the short title appear",
+          "Check in and see progress and memories build up",
+          "Complete a line for a bingo",
+          "Cheer on a friend\u2019s card in a group",
+        ],
+        phones: [{ src: "/bingo/bingo-moment.png", label: "The bingo moment" }],
+        layout: "band",
+      },
+      {
+        kicker: "08 \u2014 Handoff",
+        title: "From design to build.",
+        body: [
+          "A written spec covers the stack (Next.js, Supabase, installable web app first), link-only invites and the launch tabs. A prompt I wrote handles the shortening behavior with the Claude API, with a fallback if it fails. The App Store version comes after the web app.",
+        ],
+        cards: [
+          {
+            title: "Spec",
+            body: "Requirements for build, with design and spec conflicts called out.",
+          },
+          {
+            title: "Shortening prompt",
+            body: "Structured output, an 18-character limit, validation and a fallback.",
+          },
+          { title: "Design system", body: "Tokens and components for the build to match." },
+        ],
+      },
+    ],
+    reflection: {
+      kicker: "09 \u2014 Reflection",
+      title: "What I\u2019d do next.",
+      cards: [
+        {
+          label: "01 \u2014 Testing",
+          title: "Test it with real people.",
+          body: "Five people, one week, three tasks: build a card, check in, cheer a friend.",
+        },
+        {
+          label: "02 \u2014 Open questions",
+          title: "Settle what\u2019s still undecided.",
+          body: "Per-check-in privacy, whether a browse tab ever returns, and a dark mode.",
+        },
+        {
+          label: "03 \u2014 Desktop",
+          title: "Take it past the phone.",
+          body: "The layouts exist; the prototype is phone only so far.",
+        },
+      ],
+      note: "How I worked: I designed with Claude as a collaborator. I set the direction, judged every option and cut what didn\u2019t fit.",
     },
   },
 ];
