@@ -20,7 +20,11 @@ export type Project = {
 };
 
 /** The filter row above the work grid. "All" is implicit and always first. */
-export const CATEGORIES = ["AI & Enterprise", "Fintech", "Side Quests"] as const;
+export const CATEGORIES = [
+  "AI & Enterprise",
+  "Fintech",
+  "Side Quests",
+] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 /** One of the four cards under the case study title. */
@@ -250,19 +254,6 @@ export const PROJECTS: Project[] = [
   },
   {
     num: "/04",
-    name: "Race Receipts",
-    blurb:
-      "An interactive web experiment turning endurance race splits, marathon telemetry, elevation, and pacing data into authentic printed-style thermal paper receipts.",
-    meta: ["Interactive Web Experiment", "Telemetry"],
-    role: "Creative Development",
-    company: "Side Quest",
-    year: "Interactive",
-    category: "Side Quests",
-    href: "/races",
-    videoSrc: "/race-receipts.webm",
-  },
-  {
-    num: "/05",
     name: "Bingo Card",
     blurb:
       "A web app where a year of goals becomes a 5 by 5 card you share with family and friends \u2014 from a loose idea to a clickable prototype and a build-ready spec.",
@@ -274,6 +265,19 @@ export const PROJECTS: Project[] = [
     caseStudySlug: "bingo",
     videoSrc: "/bingo/how-it-works.mp4",
   },
+  {
+    num: "/05",
+    name: "Race Receipts",
+    blurb:
+      "An interactive web experiment turning endurance race splits, marathon telemetry, elevation, and pacing data into authentic printed-style thermal paper receipts.",
+    meta: ["Interactive Web Experiment", "Telemetry"],
+    role: "Creative Development",
+    company: "Side Quest",
+    year: "Interactive",
+    category: "Side Quests",
+    href: "/races",
+    videoSrc: "/race-receipts.webm",
+  },
 ];
 
 // Facts render in a two-column grid, flowing in this order — so the pairs
@@ -283,23 +287,39 @@ export const CASE_STUDIES: CaseStudy[] = [
     slug: "describe-to-design",
     title: "Describe to Design",
     request: true,
-    subtitle: "Lowered the barrier to complex automation through natural language.",
+    subtitle:
+      "Lowered the barrier to complex automation through natural language.",
     cards: [
-      { label: "Role", headline: "Lead UX Designer", meta: "2025 – 2026 · Qualtrics" },
+      {
+        label: "Role",
+        headline: "Lead UX Designer",
+        meta: "2025 – 2026 · Qualtrics",
+      },
       {
         label: "Problem",
         body: "xFlows allow users to automate tasks across their feedback ecosystems, but ",
-        emphasis: "the manual configuration required significant technical know-how.",
+        emphasis:
+          "the manual configuration required significant technical know-how.",
       },
       {
         label: "Deliverables",
-        items: ["Ship designs (MVP, V2)", "Define scope", "Usability testing", "End-to-End AI Assistant"],
+        items: [
+          "Ship designs (MVP, V2)",
+          "Define scope",
+          "Usability testing",
+          "End-to-End AI Assistant",
+        ],
       },
       { label: "Team", items: ["Product Manager", "Engineers", "UX Research"] },
     ],
     summary: {
       body: "We transformed Qualtrics Workflows from an intimidating, manual builder into an intuitive AI collaborator and made powerful enterprise tools accessible to everyone by turning natural language into working automation.",
-      shot: { src: "/mock-prompt-bar.png", label: "PROMPT_BAR.PNG", frame: "card", fab: true },
+      shot: {
+        src: "/mock-prompt-bar.png",
+        label: "PROMPT_BAR.PNG",
+        frame: "card",
+        fab: true,
+      },
     },
     sections: [
       {
@@ -324,7 +344,10 @@ export const CASE_STUDIES: CaseStudy[] = [
         body: [
           "What used to take twenty minutes of manual configuration is now an instant visual workflow. D2D constructs the entire foundational skeleton, so users never have to stare at a blank canvas again.",
         ],
-        shot: { src: "/mock-workflow-canvas.png", label: "WORKFLOW_CANVAS.PNG" },
+        shot: {
+          src: "/mock-workflow-canvas.png",
+          label: "WORKFLOW_CANVAS.PNG",
+        },
         layout: "wide",
       },
     ],
@@ -341,7 +364,11 @@ export const CASE_STUDIES: CaseStudy[] = [
     subtitle:
       "Replacing two unequal tools with one — built on research that predicted the confusion before it ever shipped.",
     cards: [
-      { label: "Role", headline: "Lead UX Research & Design", meta: "2026 · Qualtrics" },
+      {
+        label: "Role",
+        headline: "Lead UX Research & Design",
+        meta: "2026 · Qualtrics",
+      },
       {
         label: "Problem",
         body: "Basic Transform's success created demand for complex, multi-field transforms — ",
@@ -356,12 +383,23 @@ export const CASE_STUDIES: CaseStudy[] = [
           "Split-pane workspace",
         ],
       },
-      { label: "Team", items: ["Product Manager", "Engineering", "UX Research (Leah Zhu-Ireland)"] },
+      {
+        label: "Team",
+        items: [
+          "Product Manager",
+          "Engineering",
+          "UX Research (Leah Zhu-Ireland)",
+        ],
+      },
     ],
     summary: {
       kicker: "All in one",
       body: "Why unify Basic, Advanced Transform, and code transform",
-      list: ["reduce user confusion", "more flexibility", "greater scalability"],
+      list: [
+        "reduce user confusion",
+        "more flexibility",
+        "greater scalability",
+      ],
       panel: {
         title: "How do you want to set up your transformations?",
         subtitle: "One entry point. Every method lands in the same workspace.",
@@ -370,8 +408,14 @@ export const CASE_STUDIES: CaseStudy[] = [
             title: "Transform with AI",
             body: "Describe what you need — get a reviewable rule list with live preview.",
           },
-          { title: "Transform manually", body: "Map fields yourself using the data mapper." },
-          { title: "Code transform", body: "Write Python for complex, multi-step logic." },
+          {
+            title: "Transform manually",
+            body: "Map fields yourself using the data mapper.",
+          },
+          {
+            title: "Code transform",
+            body: "Write Python for complex, multi-step logic.",
+          },
         ],
       },
     },
@@ -382,7 +426,11 @@ export const CASE_STUDIES: CaseStudy[] = [
           "When I joined Qualtrics in 2022, I owned Basic Transform — a task built to close a real gap: users ingesting data had no simple way to reshape it in-flight.",
           "It shipped, and it worked. That success surfaced a harder problem: users wanted more complex, multi-field transformations. The default instinct from the team was to build a second, separate task, Advanced Transform.",
         ],
-        shot: { src: "/basic-transform.png", label: "BASIC_TRANSFORM.PNG", frame: "outline" },
+        shot: {
+          src: "/basic-transform.png",
+          label: "BASIC_TRANSFORM.PNG",
+          frame: "outline",
+        },
         layout: "shot-left",
       },
       {
@@ -391,14 +439,21 @@ export const CASE_STUDIES: CaseStudy[] = [
           "Every path — AI, manual, or code — starts at the same modal and lands in the same split-pane workspace.",
         panel: {
           title: "How do you want to set up your transformations?",
-          subtitle: "Choose a method — you can always start over if you change your mind.",
+          subtitle:
+            "Choose a method — you can always start over if you change your mind.",
           rows: [
             {
               title: "Transform with AI",
               body: "Describe what you need. AI generates a reviewable rule list with live preview.",
             },
-            { title: "Transform manually", body: "Map fields manually using the data mapper." },
-            { title: "Code transform", body: "Write Python for complex multi-step logic." },
+            {
+              title: "Transform manually",
+              body: "Map fields manually using the data mapper.",
+            },
+            {
+              title: "Code transform",
+              body: "Write Python for complex multi-step logic.",
+            },
           ],
         },
       },
@@ -449,15 +504,27 @@ export const CASE_STUDIES: CaseStudy[] = [
       kicker: "Where it stands",
       title: "In development, targeting Q4 2026",
       steps: [
-        { when: "Dec 2025", title: "Prototype research", body: "AI-assisted transformation study" },
+        {
+          when: "Dec 2025",
+          title: "Prototype research",
+          body: "AI-assisted transformation study",
+        },
         {
           when: "Late '25 – mid '26",
           title: "Making the case",
           body: "Fighting to get it prioritized",
         },
-        { when: "May 2026", title: "Design lifecycle", body: "Mockups, A/B comparisons, handoff" },
+        {
+          when: "May 2026",
+          title: "Design lifecycle",
+          body: "Mockups, A/B comparisons, handoff",
+        },
         { when: "Now", title: "In build", body: "Moving through engineering" },
-        { when: "Q4 2026", title: "Target launch", body: "Replaces Basic + Advanced" },
+        {
+          when: "Q4 2026",
+          title: "Target launch",
+          body: "Replaces Basic + Advanced",
+        },
       ],
       video: "/unified-transform.mp4",
     },
@@ -490,12 +557,19 @@ export const CASE_STUDIES: CaseStudy[] = [
     intro:
       "I designed Bingo, a web app where a year of goals becomes a 5 by 5 card you share with family and friends. This is how I got from a loose idea to a clickable prototype and a build-ready spec.",
     cards: [
-      { label: "Role", headline: "Product Designer", meta: "Solo, self-initiated" },
+      {
+        label: "Role",
+        headline: "Product Designer",
+        meta: "Solo, self-initiated",
+      },
       { label: "Timeline", headline: "Dec 2026" },
       { label: "Platform", headline: "Mobile and desktop friendly" },
       {
         label: "Tools",
-        items: ["Claude for exploration and prototype", "Claude Code for build"],
+        items: [
+          "Claude for exploration and prototype",
+          "Claude Code for build",
+        ],
       },
     ],
     hero: {
@@ -543,7 +617,12 @@ export const CASE_STUDIES: CaseStudy[] = [
               kind: "quote",
               quote: "A year of goals, played with people I love.",
             },
-            { num: "02", title: "PRD", caption: "Scope and rules", kind: "doc" },
+            {
+              num: "02",
+              title: "PRD",
+              caption: "Scope and rules",
+              kind: "doc",
+            },
             {
               num: "03",
               title: "Structure",
@@ -555,7 +634,10 @@ export const CASE_STUDIES: CaseStudy[] = [
               title: "Screens",
               caption: "Designed to match",
               kind: "phone",
-              phone: { src: "/bingo/saved-card.png", label: "The finished card screen" },
+              phone: {
+                src: "/bingo/saved-card.png",
+                label: "The finished card screen",
+              },
             },
           ],
         },
@@ -697,7 +779,10 @@ export const CASE_STUDIES: CaseStudy[] = [
             ],
             phones: [
               { src: "/bingo/edit-mode.png", label: "Edit mode" },
-              { src: "/bingo/fill-squares.png", label: "Fill empty squares sheet" },
+              {
+                src: "/bingo/fill-squares.png",
+                label: "Fill empty squares sheet",
+              },
             ],
           },
           {
@@ -755,7 +840,10 @@ export const CASE_STUDIES: CaseStudy[] = [
             title: "Shortening prompt",
             body: "Structured output, an 18-character limit, validation and a fallback.",
           },
-          { title: "Design system", body: "Tokens and components for the build to match." },
+          {
+            title: "Design system",
+            body: "Tokens and components for the build to match.",
+          },
         ],
       },
     ],
