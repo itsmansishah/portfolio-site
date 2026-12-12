@@ -525,7 +525,8 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         kicker: "02 \u2014 Grounding the work",
-        title: "I wrote the PRD first, so every screen had something to answer to.",
+        title:
+          "I wrote the Product requirements doc (PRD) first, so every screen had something to answer to.",
         progression: {
           from: "Abstract",
           to: "Concrete",

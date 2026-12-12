@@ -33,6 +33,9 @@ const COPY =
   "font-mono text-body leading-relaxed hyphens-none [overflow-wrap:normal]";
 const MEASURE = "max-w-[70ch]";
 const MEASURE_TIGHT = "max-w-[50ch]"; // the narrative copy
+// A fixed measure, so a heading and the paragraph under it break at the same
+// width: `ch` would scale with each one's own type size and pull them apart.
+const MEASURE_WIDE = "max-w-[34.2rem]";
 // One step under HEADING, for the h3s inside a section.
 const SUBHEADING =
   "font-sans text-[calc(var(--text-body)*1.6)] font-semibold leading-[1.2] tracking-[-0.01em]";
@@ -415,6 +418,28 @@ function DecisionBlock({
  *  product rather than as this site. */
 const BINGO = { go: "#7DBDB7", make: "#F0B3C4", move: "#CBD28B" };
 
+/** The PRD panel's priority tags, in Bingo's own colours. */
+const PRIORITY: Record<string, string> = {
+  P1: BINGO.move, // green
+  P2: BINGO.make, // pink
+  P3: BINGO.go, // blue
+};
+
+/** A prioritised backlog, drawn rather than written: a tag and the greyed
+ *  lines of a user story. */
+const STORIES: { p: keyof typeof PRIORITY; lines: string[] }[] = [
+  { p: "P1", lines: ["100%", "68%"] },
+  { p: "P1", lines: ["92%", "54%"] },
+  { p: "P1", lines: ["100%", "74%"] },
+  { p: "P1", lines: ["86%"] },
+  { p: "P2", lines: ["96%", "60%"] },
+  { p: "P2", lines: ["100%", "48%"] },
+  { p: "P2", lines: ["82%"] },
+  { p: "P3", lines: ["94%", "66%"] },
+  { p: "P3", lines: ["100%", "52%"] },
+  { p: "P3", lines: ["78%"] },
+];
+
 /** A skeleton line inside a drawn panel. */
 function Bar({ w, ink = false }: { w: string; ink?: boolean }) {
   return (
@@ -422,19 +447,6 @@ function Bar({ w, ink = false }: { w: string; ink?: boolean }) {
       className={`mt-[6px] h-[6px] rounded-full ${ink ? "bg-ink/80" : "bg-ink/12"}`}
       style={{ width: w }}
     />
-  );
-}
-
-function Pill({ children, tint }: { children: string; tint?: string }) {
-  return (
-    <span
-      className="mb-1.5 mr-1.5 inline-block rounded-full border border-ink/10 px-2 py-[3px] font-mono text-[max(8px,2.1vw)] font-medium leading-tight dt:text-[9px]"
-      style={
-        tint ? { background: tint, borderColor: "transparent" } : undefined
-      }
-    >
-      {children}
-    </span>
   );
 }
 
@@ -462,33 +474,32 @@ function StepPanel({ step }: { step: StepType }) {
 
   const card = `${shell} border border-ink/12 bg-white px-[max(0.7rem,2.8vw)] py-[max(0.8rem,3.2vw)] shadow-[0_28px_56px_-34px_rgba(16,16,16,0.45)] dt:px-4 dt:py-4`;
 
-  // The PRD: a heading, prose, and the decisions it pinned down.
+  // The PRD: a heading over a prioritised list of user stories, tagged P1
+  // to P3 in the product's own colours.
   if (step.kind === "doc") {
     return (
-      <div className={card} aria-hidden="true">
-        <Bar w="46%" ink />
-        <div className="mt-2">
-          <Bar w="100%" />
-          <Bar w="92%" />
-          <Bar w="70%" />
-        </div>
-        <div className="mt-4">
-          <Pill tint={BINGO.go}>Cards</Pill>
-          <Pill tint={BINGO.make}>Groups</Pill>
-          <Pill tint={BINGO.move}>You</Pill>
-        </div>
-        <div className="mt-1">
-          <Bar w="100%" />
-          <Bar w="84%" />
-          <Bar w="96%" />
-        </div>
-        <div className="mt-4">
-          <Pill>Link-only invites</Pill>
-          <Pill>Account to view</Pill>
-        </div>
-        <div className="mt-1">
-          <Bar w="88%" />
-          <Bar w="60%" />
+      <div className={`${card} flex flex-col`} aria-hidden="true">
+        <Bar w="56%" ink />
+        <div className="mt-[max(0.75rem,3vw)] flex flex-1 flex-col justify-between dt:mt-4">
+          {STORIES.map((story, i) => (
+            <div key={i} className="flex items-start gap-1.5">
+              <span
+                className="shrink-0 rounded-[3px] px-1 py-px font-mono text-[max(7px,1.8vw)] font-medium leading-[1.4] dt:text-[8px]"
+                style={{ background: PRIORITY[story.p] }}
+              >
+                {story.p}
+              </span>
+              <span className="min-w-0 flex-1 pt-[4px]">
+                {story.lines.map((w, j) => (
+                  <div
+                    key={j}
+                    className={`h-[5px] rounded-full bg-ink/12 ${j ? "mt-[5px]" : ""}`}
+                    style={{ width: w }}
+                  />
+                ))}
+              </span>
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -707,7 +718,6 @@ function Section({
   const kicker = section.kicker ? (
     <p className={`${LABEL} mb-3 text-[#6d28d9]`}>{section.kicker}</p>
   ) : null;
-  const heading = <h2 className={HEADING}>{section.title}</h2>;
   // A section that runs the full width can carry the full measure; only the
   // two-column beats need the tighter one.
   const fullWidth = !!(
@@ -718,12 +728,19 @@ function Section({
     section.galleries?.length ||
     section.decisions?.length
   );
+  const heading = (
+    // Set to the same measure as the copy under it, so a long heading and a
+    // long paragraph break on the same line.
+    <h2 className={`${HEADING} ${fullWidth ? MEASURE_WIDE : ""}`}>
+      {section.title}
+    </h2>
+  );
   const body = section.body?.length ? (
     <div className="space-y-3">
       {section.body.map((para) => (
         <p
           key={para.slice(0, 24)}
-          className={`${COPY} ${fullWidth ? MEASURE : MEASURE_TIGHT} text-ink/70`}
+          className={`${COPY} ${fullWidth ? MEASURE_WIDE : MEASURE_TIGHT} text-ink/70`}
         >
           {para}
         </p>
