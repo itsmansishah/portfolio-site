@@ -272,7 +272,7 @@ export const PROJECTS: Project[] = [
     year: "2026",
     category: "Side Quests",
     caseStudySlug: "bingo",
-    mockSrc: "/bingo/thumbnail.png",
+    videoSrc: "/bingo/how-it-works.mp4",
   },
 ];
 
