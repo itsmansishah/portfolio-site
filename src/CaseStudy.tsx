@@ -3,11 +3,9 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
 } from "react";
 import {
   CASE_STUDIES,
-  CONTACT,
   type CaseStudy as CaseStudyType,
   type Decision as DecisionType,
   type FactCard,
@@ -947,36 +945,6 @@ function ReflectionBlock({ reflection }: { reflection: ReflectionType }) {
   );
 }
 
-/** The ask: opens a note requesting the deck for this project. */
-function RequestLink({
-  study,
-  variant = "pill",
-  className = "",
-  style,
-}: {
-  study: CaseStudyType;
-  variant?: "pill" | "link";
-  className?: string;
-  style?: CSSProperties;
-}) {
-  const chrome =
-    variant === "pill"
-      ? "rounded-full bg-accent px-[max(1.75rem,7vw)] py-[max(0.9rem,3.5vw)] text-ink hover:brightness-95 dt:px-9 dt:py-4"
-      : "border-b border-ink pb-1 pt-3 hover:opacity-60";
-
-  return (
-    <a
-      href={`mailto:${CONTACT.email}?subject=${encodeURIComponent(
-        `Request to see the ${study.title} case study`,
-      )}`}
-      className={`${LABEL} inline-flex items-center gap-2 transition ${chrome} ${className}`}
-      style={style}
-    >
-      Request the full case study <span aria-hidden="true">→</span>
-    </a>
-  );
-}
-
 /** Bottom-of-page step: the neighbouring case study, or home. */
 function StepLink({
   to,
@@ -1023,13 +991,6 @@ export default function CaseStudy({ study }: { study: CaseStudyType }) {
         >
           {study.subtitle}
         </p>
-
-        <RequestLink
-          study={study}
-          variant="link"
-          className="rise mt-2"
-          style={delay(180)}
-        />
       </header>
 
       <div
@@ -1103,10 +1064,6 @@ export default function CaseStudy({ study }: { study: CaseStudyType }) {
           </div>
         </section>
       )}
-
-      <div className={`${WRAP} py-[max(3.5rem,11vw)] text-center dt:py-24`}>
-        <RequestLink study={study} />
-      </div>
 
       <nav
         className={`${WRAP} flex items-start justify-between gap-6 border-t border-ink/15 pt-6 dt:pt-8`}
