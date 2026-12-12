@@ -65,6 +65,8 @@ export type Phone = {
   src?: string;
   /** Shown in the placeholder frame, and used as the alt text. */
   label: string;
+  /** A line under the frame, naming the screen. */
+  caption?: string;
 };
 
 /** One lettered decision in a case study: the problem, what I chose, and why,
@@ -78,7 +80,7 @@ export type Decision = {
 
 /** One row of the direction explorations: a screen, shown three ways. It
  *  scrolls on a phone and sits three across on a desktop. */
-export type Gallery = { label: string; phones: Phone[] };
+export type Gallery = { label: string; title?: string; phones: Phone[] };
 
 /** One step of an abstract-to-concrete run. Three of the four panels are
  *  drawn rather than exported, so the row never waits on an asset. */
@@ -131,6 +133,8 @@ export type Section = {
   cta?: { label: string; url: string };
   /** A closing line under the section, set quiet. */
   note?: string;
+  /** An anchor target, so a link elsewhere on the page can reach it. */
+  id?: string;
   /** "band" sets the section on the dark gradient, full bleed. */
   layout?: "shot-right" | "shot-left" | "wide" | "band";
 };
@@ -158,19 +162,26 @@ export type CaseStudy = {
   title: string;
   subtitle: string;
   cards: FactCard[];
-  /** A lead paragraph under the subtitle, above the fact cards. */
-  intro?: string;
-  /** Shows the "request the full case study" ask \u2014 for work that can't be
-   *  shown in full here. A self-initiated project is already all here. */
-  request?: boolean;
-  summary: {
+  /** The dark band under the fact cards. Left out where the hero already
+   *  carries the paragraph and the screens. */
+  summary?: {
     kicker?: string;
-    /** Left out where the intro already carries the paragraph. */
     body?: string;
     list?: string[];
     shot?: Shot;
     panel?: Panel;
     phones?: Phone[];
+  };
+  /** A lead paragraph under the subtitle, above the fact cards. */
+  intro?: string;
+  /** Shows the "request the full case study" ask \u2014 for work that can't be
+   *  shown in full here. A self-initiated project is already all here. */
+  request?: boolean;
+  /** Sets the screens beside the opening copy, in place of the dark band. */
+  hero?: {
+    kicker?: string;
+    phones?: Phone[];
+    cta?: { label: string; url: string };
   };
   sections?: Section[];
   outcome?: { figure: string; caption: string; body: string };
@@ -481,13 +492,13 @@ export const CASE_STUDIES: CaseStudy[] = [
         items: ["Claude for exploration and prototype", "Claude Code for build"],
       },
     ],
-    summary: {
-      kicker: "A shared goal card",
+    hero: {
       phones: [
         { src: "/bingo/goal-page.png", label: "Goal page" },
         { src: "/bingo/saved-card.png", label: "Saved card" },
         { src: "/bingo/check-in.png", label: "Check-in sheet" },
       ],
+      cta: { label: "Try the prototype", url: "#prototype" },
     },
     sections: [
       {
@@ -544,37 +555,96 @@ export const CASE_STUDIES: CaseStudy[] = [
         },
       },
       {
-        kicker: "03 \u2014 Exploring directions",
-        title: "Developing design & direction.",
+        kicker: "03 \u2014 Design",
+        title: "Exploring design directions & creating a system.",
         galleries: [
           {
-            label: "Overview",
+            label: "Direction 1",
+            title: "Warm and light",
             phones: [
-              { src: "/bingo/direction-overview-1.png", label: "Overview, option 1" },
-              { src: "/bingo/direction-overview-2.png", label: "Overview, option 2" },
-              { src: "/bingo/direction-overview-3.png", label: "Overview, option 3" },
+              {
+                src: "/bingo/direction-1-overview.png",
+                label: "Direction 1, Overview screen",
+                caption: "Overview",
+              },
+              {
+                src: "/bingo/direction-1-check-in.png",
+                label: "Direction 1, Check-in screen",
+                caption: "Check-in",
+              },
+              {
+                src: "/bingo/direction-1-edit-board.png",
+                label: "Direction 1, Edit bingo board screen",
+                caption: "Edit bingo board",
+              },
             ],
           },
           {
-            label: "Check-in",
+            label: "Direction 2",
+            title: "Dark and vivid",
             phones: [
-              { src: "/bingo/direction-check-in-1.png", label: "Check-in, option 1" },
-              { src: "/bingo/direction-check-in-2.png", label: "Check-in, option 2" },
-              { src: "/bingo/direction-check-in-3.png", label: "Check-in, option 3" },
+              {
+                src: "/bingo/direction-2-overview.png",
+                label: "Direction 2, Overview screen",
+                caption: "Overview",
+              },
+              {
+                src: "/bingo/direction-2-check-in.png",
+                label: "Direction 2, Check-in screen",
+                caption: "Check-in",
+              },
+              {
+                src: "/bingo/direction-2-edit-board.png",
+                label: "Direction 2, Edit bingo board screen",
+                caption: "Edit bingo board",
+              },
             ],
           },
           {
-            label: "Edit bingo board",
+            label: "Direction 3",
+            title: "Calm and editorial",
             phones: [
-              { src: "/bingo/direction-edit-board-1.png", label: "Edit bingo board, option 1" },
-              { src: "/bingo/direction-edit-board-2.png", label: "Edit bingo board, option 2" },
-              { src: "/bingo/direction-edit-board-3.png", label: "Edit bingo board, option 3" },
+              {
+                src: "/bingo/direction-3-overview.png",
+                label: "Direction 3, Overview screen",
+                caption: "Overview",
+              },
+              {
+                src: "/bingo/direction-3-check-in.png",
+                label: "Direction 3, Check-in screen",
+                caption: "Check-in",
+              },
+              {
+                src: "/bingo/direction-3-edit-board.png",
+                label: "Direction 3, Edit bingo board screen",
+                caption: "Edit bingo board",
+              },
             ],
           },
         ],
       },
       {
-        kicker: "04 \u2014 Key decisions",
+        kicker: "04 \u2014 Design system",
+        title: "One small system, built to hand off.",
+        cards: [
+          { title: "Newsreader", body: "Headlines and goal titles." },
+          { title: "Instrument Sans", body: "Interface and labels." },
+        ],
+        palette: [
+          { name: "Paper", hex: "#F3EEE9" },
+          { name: "Ink", hex: "#221A24" },
+          { name: "Go", hex: "#7DBDB7" },
+          { name: "Make", hex: "#F0B3C4" },
+          { name: "Move", hex: "#CBD28B" },
+          { name: "Taste", hex: "#F29A7F" },
+        ],
+        cta: {
+          label: "Open the design system",
+          url: "https://claude.ai/artifact/BLAK11iw8QrrgZm9MRF7qb",
+        },
+      },
+      {
+        kicker: "05 \u2014 Key decisions",
         title: "Three problems that shaped the product.",
         decisions: [
           {
@@ -646,26 +716,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         ],
       },
       {
-        kicker: "05 \u2014 System",
-        title: "One small system, built to hand off.",
-        cards: [
-          { title: "Newsreader", body: "Headlines and goal titles." },
-          { title: "Instrument Sans", body: "Interface and labels." },
-        ],
-        palette: [
-          { name: "Paper", hex: "#F3EEE9" },
-          { name: "Ink", hex: "#221A24" },
-          { name: "Go", hex: "#7DBDB7" },
-          { name: "Make", hex: "#F0B3C4" },
-          { name: "Move", hex: "#CBD28B" },
-          { name: "Taste", hex: "#F29A7F" },
-        ],
-        cta: {
-          label: "Open the design system",
-          url: "https://claude.ai/artifact/BLAK11iw8QrrgZm9MRF7qb",
-        },
-      },
-      {
+        id: "prototype",
         kicker: "06 \u2014 Prototype",
         title: "Not just screens: a card you can actually play.",
         body: [

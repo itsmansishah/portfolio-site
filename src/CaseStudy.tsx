@@ -62,7 +62,9 @@ function Shot({
         src={shot.src}
         alt={shot.label}
         className={`w-full ${
-          shot.frame === "outline" ? "rounded-md border border-ink/15 bg-ink/[0.03] p-1.5" : ""
+          shot.frame === "outline"
+            ? "rounded-md border border-ink/15 bg-ink/[0.03] p-1.5"
+            : ""
         }`}
         onError={() => setFailed(true)}
       />
@@ -191,7 +193,13 @@ function AssistButton() {
 
 /** A phone screen in its device frame. Like `Shot`, it holds its space as a
  *  labelled frame until the export lands, so nothing moves when it arrives. */
-function PhoneShot({ phone, dark = false }: { phone: PhoneType; dark?: boolean }) {
+function PhoneShot({
+  phone,
+  dark = false,
+}: {
+  phone: PhoneType;
+  dark?: boolean;
+}) {
   const [failed, setFailed] = useState(false);
   const frame = `overflow-hidden rounded-[1.4rem] border ${
     dark ? "border-paper/20 bg-paper/5" : "border-ink/12 bg-ink/[0.04]"
@@ -227,23 +235,50 @@ function PhoneShot({ phone, dark = false }: { phone: PhoneType; dark?: boolean }
 function Phones({
   phones,
   dark = false,
+  feature = false,
   className = "",
 }: {
   phones: PhoneType[];
   dark?: boolean;
+  /** Sets the middle screen a step larger, as the hero mock has it. */
+  feature?: boolean;
   className?: string;
 }) {
-  const cap = phones.length === 1 ? "max-w-[15rem]" : "max-w-[13rem]";
+  const middle = (phones.length - 1) / 2;
 
   return (
     <div
       className={`flex items-end justify-center gap-[max(0.6rem,2.4vw)] dt:gap-4 ${className}`}
     >
-      {phones.map((phone, i) => (
-        <div key={`${phone.label}-${i}`} className={`min-w-0 flex-1 ${cap}`}>
-          <PhoneShot phone={phone} dark={dark} />
-        </div>
-      ))}
+      {phones.map((phone, i) => {
+        // The featured screen grows a step faster than its neighbours, so it
+        // stays the taller one at any width, the way the mock has it. The
+        // caps only bite once the row has more room than it needs.
+        const size =
+          feature && i === middle
+            ? "flex-[1.12] max-w-[16rem]"
+            : feature
+              ? "flex-1 max-w-[14.3rem]"
+              : phones.length === 1
+                ? "flex-1 max-w-[15rem]"
+                : "flex-1 max-w-[13rem]";
+
+        return (
+          <figure
+            key={`${phone.label}-${i}`}
+            className={`m-0 min-w-0 ${size}`}
+          >
+            <PhoneShot phone={phone} dark={dark} />
+            {phone.caption && (
+              <figcaption
+                className={`${COPY} mt-3 ${dark ? "text-paper/55" : "text-ink/50"}`}
+              >
+                {phone.caption}
+              </figcaption>
+            )}
+          </figure>
+        );
+      })}
     </div>
   );
 }
@@ -267,14 +302,31 @@ function Gallery({ gallery }: { gallery: GalleryType }) {
 
   return (
     <div className="mt-[max(2.5rem,10vw)] dt:mt-16">
-      <div className="flex items-center justify-between gap-4">
-        <p className={`${LABEL} text-ink/40`}>{gallery.label}</p>
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <p className={`${LABEL} text-ink/40`}>{gallery.label}</p>
+          {gallery.title && (
+            <p className="mt-1.5 font-serif text-[calc(var(--text-body)*1.7)] leading-tight tracking-[-0.01em]">
+              {gallery.title}
+            </p>
+          )}
+        </div>
         {/* Only where the track actually scrolls. */}
         <div className="flex gap-3 dt:hidden">
-          <button type="button" className={arrow} aria-label="Previous screens" onClick={() => nudge(-1)}>
+          <button
+            type="button"
+            className={arrow}
+            aria-label="Previous screens"
+            onClick={() => nudge(-1)}
+          >
             <span aria-hidden="true">&larr;</span>
           </button>
-          <button type="button" className={arrow} aria-label="Next screens" onClick={() => nudge(1)}>
+          <button
+            type="button"
+            className={arrow}
+            aria-label="Next screens"
+            onClick={() => nudge(1)}
+          >
             <span aria-hidden="true">&rarr;</span>
           </button>
         </div>
@@ -288,12 +340,17 @@ function Gallery({ gallery }: { gallery: GalleryType }) {
         className="mt-5 flex snap-x snap-mandatory gap-[max(1rem,4vw)] overflow-x-auto pb-5 dt:grid dt:grid-cols-3 dt:gap-5 dt:overflow-visible dt:pb-0"
       >
         {gallery.phones.map((phone) => (
-          <div
+          <figure
             key={phone.label}
-            className="w-[min(68vw,17rem)] shrink-0 snap-start dt:w-auto"
+            className="m-0 w-[min(68vw,17rem)] shrink-0 snap-start dt:w-auto"
           >
             <PhoneShot phone={phone} />
-          </div>
+            {phone.caption && (
+              <figcaption className={`${COPY} mt-3 text-ink/50`}>
+                {phone.caption}
+              </figcaption>
+            )}
+          </figure>
         ))}
       </div>
     </div>
@@ -372,7 +429,9 @@ function Pill({ children, tint }: { children: string; tint?: string }) {
   return (
     <span
       className="mb-1.5 mr-1.5 inline-block rounded-full border border-ink/10 px-2 py-[3px] font-mono text-[max(8px,2.1vw)] font-medium leading-tight dt:text-[9px]"
-      style={tint ? { background: tint, borderColor: "transparent" } : undefined}
+      style={
+        tint ? { background: tint, borderColor: "transparent" } : undefined
+      }
     >
       {children}
     </span>
@@ -463,7 +522,9 @@ function ProgressionRow({ progression }: { progression: ProgressionType }) {
   return (
     <div className="mt-[max(2rem,8vw)] dt:mt-10">
       <div className="flex items-center gap-3.5">
-        <span className={`${LABEL} shrink-0 text-ink/40`}>{progression.from}</span>
+        <span className={`${LABEL} shrink-0 text-ink/40`}>
+          {progression.from}
+        </span>
         <span
           aria-hidden="true"
           className="h-[2px] flex-1 rounded-full bg-[linear-gradient(90deg,rgba(16,16,16,0.12),rgba(16,16,16,0.85))]"
@@ -647,12 +708,22 @@ function Section({
     <p className={`${LABEL} mb-3 text-[#6d28d9]`}>{section.kicker}</p>
   ) : null;
   const heading = <h2 className={HEADING}>{section.title}</h2>;
+  // A section that runs the full width can carry the full measure; only the
+  // two-column beats need the tighter one.
+  const fullWidth = !!(
+    wide ||
+    section.cards?.length ||
+    section.palette ||
+    section.progression ||
+    section.galleries?.length ||
+    section.decisions?.length
+  );
   const body = section.body?.length ? (
     <div className="space-y-3">
       {section.body.map((para) => (
         <p
           key={para.slice(0, 24)}
-          className={`${COPY} ${wide ? MEASURE : MEASURE_TIGHT} text-ink/70`}
+          className={`${COPY} ${fullWidth ? MEASURE : MEASURE_TIGHT} text-ink/70`}
         >
           {para}
         </p>
@@ -660,7 +731,9 @@ function Section({
     </div>
   ) : null;
   const note = section.note ? (
-    <p className={`${COPY} ${MEASURE} mt-6 text-ink/55 dt:mt-8`}>{section.note}</p>
+    <p className={`${COPY} ${MEASURE} mt-6 text-ink/55 dt:mt-8`}>
+      {section.note}
+    </p>
   ) : null;
   // An off-site link opens in its own tab and says so with the arrow.
   const ctaExternal = /^https?:/.test(section.cta?.url ?? "");
@@ -678,7 +751,10 @@ function Section({
   // The dark band: a beat set apart from the paper, full bleed.
   if (section.layout === "band") {
     return (
-      <section className="bg-[linear-gradient(180deg,#23333f_0%,#151e25_45%,#06080b_100%)] py-[max(3rem,12vw)] text-paper dt:py-24">
+      <section
+        id={section.id}
+        className="scroll-mt-20 bg-[linear-gradient(180deg,#23333f_0%,#151e25_45%,#06080b_100%)] py-[max(3rem,12vw)] text-paper dt:py-24"
+      >
         <div
           className={`${WRAP} grid items-center gap-[max(2.5rem,10vw)] dt:grid-cols-2 dt:gap-14`}
         >
@@ -939,7 +1015,9 @@ function ReflectionBlock({ reflection }: { reflection: ReflectionType }) {
       </div>
 
       {reflection.note && (
-        <p className={`${COPY} ${MEASURE} mt-[max(2.5rem,10vw)] text-ink/55 dt:mt-12`}>
+        <p
+          className={`${COPY} ${MEASURE} mt-[max(2.5rem,10vw)] text-ink/55 dt:mt-12`}
+        >
           {reflection.note}
         </p>
       )}
@@ -1011,37 +1089,79 @@ export default function CaseStudy({ study }: { study: CaseStudyType }) {
 
   return (
     <article className="pb-[max(3rem,10vw)] dt:pb-16">
+      {/* With screens to show, the opening copy and the screens sit side by
+          side, the way the mock has them; without, it is just the copy. */}
       <header className={`${WRAP} pt-[max(1rem,4vw)] dt:pt-10`}>
-        <h1
-          className="rise font-serif text-case leading-[0.98] tracking-[-0.035em]"
-          style={delay(60)}
+        <div
+          className={
+            study.hero?.phones
+              ? "grid items-center gap-[max(2.5rem,10vw)] dt:grid-cols-12 dt:gap-12"
+              : ""
+          }
         >
-          {study.title}
-        </h1>
-        <p
-          className={`${COPY} ${MEASURE} rise mt-3 text-ink/60`}
-          style={delay(140)}
-        >
-          {study.subtitle}
-        </p>
+          <div className={study.hero?.phones ? "dt:col-span-6" : ""}>
+            {study.hero?.kicker && (
+              <p className={`${LABEL} rise mb-4 text-ink/40`} style={delay(40)}>
+                {study.hero.kicker}
+              </p>
+            )}
 
-        {study.intro && (
-          <p
-            className={`${COPY} ${MEASURE} rise mt-4 text-ink/70`}
-            style={delay(180)}
-          >
-            {study.intro}
-          </p>
-        )}
+            <h1
+              className="rise font-serif text-case leading-[0.98] tracking-[-0.035em]"
+              style={delay(60)}
+            >
+              {study.title}
+            </h1>
+            <p
+              className={`${COPY} ${MEASURE} rise mt-3 text-ink/60`}
+              style={delay(140)}
+            >
+              {study.subtitle}
+            </p>
 
-        {study.request && (
-          <RequestLink
-            study={study}
-            variant="link"
-            className="rise mt-2"
-            style={delay(220)}
-          />
-        )}
+            {study.intro && (
+              <p
+                className={`${COPY} ${MEASURE} rise mt-4 text-ink/70`}
+                style={delay(180)}
+              >
+                {study.intro}
+              </p>
+            )}
+
+            {study.hero?.cta && (
+              <a
+                href={study.hero.cta.url}
+                {...(/^https?:/.test(study.hero.cta.url)
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {})}
+                className={`${LABEL} rise mt-[max(1.75rem,7vw)] inline-flex items-center gap-2 rounded-full bg-ink px-[max(1.5rem,6vw)] py-[max(0.85rem,3.4vw)] text-paper transition hover:opacity-80 dt:mt-8 dt:px-7 dt:py-4`}
+                style={delay(220)}
+              >
+                {study.hero.cta.label}{" "}
+                <span aria-hidden="true">
+                  {/^https?:/.test(study.hero.cta.url) ? "\u2197" : "\u2193"}
+                </span>
+              </a>
+            )}
+
+            {study.request && (
+              <RequestLink
+                study={study}
+                variant="link"
+                className="rise mt-2"
+                style={delay(220)}
+              />
+            )}
+          </div>
+
+          {study.hero?.phones && (
+            <Phones
+              phones={study.hero.phones}
+              feature
+              className="rise dt:col-span-6"
+            />
+          )}
+        </div>
       </header>
 
       <div
@@ -1058,56 +1178,58 @@ export default function CaseStudy({ study }: { study: CaseStudyType }) {
       {/* Full-bleed dark band: the one-paragraph version of the project.
           Where the header's intro already carries that paragraph, the band
           drops to one centred column and is purely the screens. */}
-      <section className="mt-[max(3rem,10vw)] bg-[linear-gradient(180deg,#23333f_0%,#151e25_45%,#06080b_100%)] py-[max(3rem,12vw)] text-paper dt:mt-20 dt:py-24">
-        <div
-          className={`${WRAP} grid items-center gap-[max(2.5rem,10vw)] ${
-            study.summary.body
-              ? "dt:grid-cols-2 dt:gap-14"
-              : "justify-items-center text-center"
-          }`}
-        >
-          <div className={study.summary.body ? "" : "contents"}>
-            {study.summary.kicker && (
-              <p
-                className={`${LABEL} text-spark ${
-                  study.summary.body ? "mb-5" : ""
-                }`}
-              >
-                {study.summary.kicker}
-              </p>
-            )}
-            {study.summary.body && (
-              <p
-                className={`${COPY} ${MEASURE_TIGHT} text-white [line-height:2]`}
-              >
-                {study.summary.body}
-              </p>
-            )}
-            {study.summary.list && (
-              <ol
-                className={`${COPY} ${MEASURE_TIGHT} mt-2 space-y-1 text-white [line-height:2]`}
-              >
-                {study.summary.list.map((item, i) => (
-                  <li key={item} className="flex gap-3">
-                    <span className="text-white/50">{i + 1}.</span>
-                    {item}
-                  </li>
-                ))}
-              </ol>
+      {study.summary && (
+        <section className="mt-[max(3rem,10vw)] bg-[linear-gradient(180deg,#23333f_0%,#151e25_45%,#06080b_100%)] py-[max(3rem,12vw)] text-paper dt:mt-20 dt:py-24">
+          <div
+            className={`${WRAP} grid items-center gap-[max(2.5rem,10vw)] ${
+              study.summary.body
+                ? "dt:grid-cols-2 dt:gap-14"
+                : "justify-items-center text-center"
+            }`}
+          >
+            <div className={study.summary.body ? "" : "contents"}>
+              {study.summary.kicker && (
+                <p
+                  className={`${LABEL} text-spark ${
+                    study.summary.body ? "mb-5" : ""
+                  }`}
+                >
+                  {study.summary.kicker}
+                </p>
+              )}
+              {study.summary.body && (
+                <p
+                  className={`${COPY} ${MEASURE_TIGHT} text-white [line-height:2]`}
+                >
+                  {study.summary.body}
+                </p>
+              )}
+              {study.summary.list && (
+                <ol
+                  className={`${COPY} ${MEASURE_TIGHT} mt-2 space-y-1 text-white [line-height:2]`}
+                >
+                  {study.summary.list.map((item, i) => (
+                    <li key={item} className="flex gap-3">
+                      <span className="text-white/50">{i + 1}.</span>
+                      {item}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+
+            {study.summary.panel ? (
+              <Panel panel={study.summary.panel} />
+            ) : study.summary.phones ? (
+              // w-full so the row keeps its width when the band is one
+              // centred column; the caps on each phone hold the size.
+              <Phones phones={study.summary.phones} dark className="w-full" />
+            ) : (
+              study.summary.shot && <Shot shot={study.summary.shot} dark />
             )}
           </div>
-
-          {study.summary.panel ? (
-            <Panel panel={study.summary.panel} />
-          ) : study.summary.phones ? (
-            // w-full so the row keeps its width when the band is one
-            // centred column; the caps on each phone hold the size.
-            <Phones phones={study.summary.phones} dark className="w-full" />
-          ) : (
-            study.summary.shot && <Shot shot={study.summary.shot} dark />
-          )}
-        </div>
-      </section>
+        </section>
+      )}
 
       {study.sections?.map((section, i) => (
         <Section key={section.title} section={section} lead={i === 0} />
