@@ -160,6 +160,9 @@ export type CaseStudy = {
   cards: FactCard[];
   /** A lead paragraph under the subtitle, above the fact cards. */
   intro?: string;
+  /** Shows the "request the full case study" ask \u2014 for work that can't be
+   *  shown in full here. A self-initiated project is already all here. */
+  request?: boolean;
   summary: {
     kicker?: string;
     /** Left out where the intro already carries the paragraph. */
@@ -206,7 +209,7 @@ export const PROJECTS: Project[] = [
   },
   {
     num: "/03",
-    name: "Pitchbook Projects",
+    name: "PitchBook Projects",
     blurb:
       "I worked on the Market Intelligence team at PitchBook. I led the Emerging Markets space, Workspaces, and custom fields and saved lists. The case studies highlight two projects launched in 2021.",
     meta: ["Custom Data", "Mapping Interactions"],
@@ -262,6 +265,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   {
     slug: "describe-to-design",
     title: "Describe to Design",
+    request: true,
     subtitle: "Lowered the barrier to complex automation through natural language.",
     cards: [
       { label: "Role", headline: "Lead UX Designer", meta: "2025 – 2026 · Qualtrics" },
@@ -316,6 +320,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   {
     slug: "unified-transform",
     title: "Unified Transform",
+    request: true,
     subtitle:
       "Replacing two unequal tools with one — built on research that predicted the confusion before it ever shipped.",
     cards: [
@@ -775,23 +780,3 @@ export const CONTACT = {
   linkedinLabel: "Linkedin",
   resumeUrl: "/Mansi_Shah_Resume.pdf",
 };
-
-/** The hero's photo rolodex: each picture cuts itself into its own shape,
- *  tilts a little, and hands over to the next about once a second.
- *  `tilt` is where the card rests; `swing` is how far back it starts. */
-export type RolodexCard = {
-  src: string;
-  alt: string;
-  shape: "cloud" | "clover" | "egg" | "ticket" | "arch";
-  tilt: number;
-  swing: number;
-};
-
-// TODO: swap src for the five photos — the shapes and timing are set.
-export const ROLODEX: RolodexCard[] = [
-  { src: "/portrait.jpg", alt: "Mansi Shah", shape: "cloud", tilt: -3, swing: 9 },
-  { src: "/portrait.jpg", alt: "Mansi Shah", shape: "clover", tilt: 4, swing: -10 },
-  { src: "/portrait.jpg", alt: "Mansi Shah", shape: "egg", tilt: -2, swing: 8 },
-  { src: "/portrait.jpg", alt: "Mansi Shah", shape: "ticket", tilt: 3, swing: -9 },
-  { src: "/portrait.jpg", alt: "Mansi Shah", shape: "arch", tilt: -4, swing: 10 },
-];

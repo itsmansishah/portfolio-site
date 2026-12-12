@@ -1,6 +1,12 @@
 import { useState } from "react";
-import { ABOUT, CATEGORIES, CONTACT, PROJECTS, type Category, type Project } from "./content";
-import Rolodex from "./Rolodex";
+import {
+  ABOUT,
+  CATEGORIES,
+  CONTACT,
+  PROJECTS,
+  type Category,
+  type Project,
+} from "./content";
 import {
   EmbedModal,
   LABEL,
@@ -19,11 +25,7 @@ const WRAP = "mx-auto w-full max-w-[1100px] px-[var(--gutter)]";
 
 function Hero() {
   return (
-    <header
-      id="top"
-      className={`${WRAP} grid items-center gap-[max(2rem,8vw)] pt-[max(2.5rem,10vw)] dt:grid-cols-12 dt:gap-10 dt:pt-20`}
-    >
-      <div className="dt:col-span-7">
+    <header id="top" className={`${WRAP} pt-[max(2.5rem,10vw)] dt:pt-20`}>
       <h1
         className="rise font-serif text-display leading-[0.98] tracking-[-0.03em]"
         style={delay(60)}
@@ -41,9 +43,9 @@ function Hero() {
         className="rise mt-[max(1.5rem,6vw)] max-w-[46ch] font-mono text-[clamp(0.875rem,3.9vw,2.6rem)] leading-[1.75] text-ink/70 dt:mt-7 dt:max-w-[64ch] dt:text-[1rem]"
         style={delay(200)}
       >
-        As a Sr UX designer, I love transforming complicated tools into intuitive experiences. I
-        believe everyday software should make life feel a little lighter, easier, and much more
-        human
+        As a Sr UX designer, I love transforming complicated tools into
+        intuitive experiences. I believe everyday software should make life feel
+        a little lighter, easier, and much more human
       </p>
 
       {/* The status line, set as the pill from the wireframe. */}
@@ -51,14 +53,12 @@ function Hero() {
         className="rise mt-[max(1.25rem,5vw)] inline-flex items-center gap-2.5 rounded-full border border-ink/10 bg-ink/[0.04] px-4 py-2 dt:mt-7"
         style={delay(240)}
       >
-        <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent" />
+        <span
+          aria-hidden="true"
+          className="size-2 shrink-0 rounded-full bg-accent"
+        />
         <span className={`${LABEL} text-ink/60`}>Based in New York</span>
       </p>
-      </div>
-
-      {/* The rolodex: smaller and centred on a phone, filling the right of
-          the hero on a desktop. */}
-      <Rolodex className="rise mx-auto w-[min(72%,16rem)] dt:col-span-5 dt:mx-0 dt:ml-auto dt:w-[min(100%,24rem)]" />
     </header>
   );
 }
@@ -69,7 +69,9 @@ function Hero() {
  *  can push past its edges on hover without spilling. */
 function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-lg border border-ink/10 bg-ink/[0.04]">{children}</div>
+    <div className="overflow-hidden rounded-lg border border-ink/10 bg-ink/[0.04]">
+      {children}
+    </div>
   );
 }
 
@@ -86,7 +88,11 @@ function ProjectMock({ project }: { project: Project }) {
   // With no mock yet, the placeholder drops the extension: a filename that
   // doesn't exist anywhere reads as a broken image rather than a gap.
   const slug = project.name.replace(/[^A-Za-z0-9]+/g, "_").toUpperCase();
-  const fileName = project.mockSrc ? `${slug}.PNG` : project.videoSrc ? `${slug}.WEBM` : slug;
+  const fileName = project.mockSrc
+    ? `${slug}.PNG`
+    : project.videoSrc
+      ? `${slug}.WEBM`
+      : slug;
 
   if (project.videoSrc && !clipFailed) {
     return (
@@ -151,7 +157,8 @@ function ExternalLink({
       rel="noopener noreferrer"
       className={className}
       onClick={(e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+          return;
         const embed = toEmbed(title, href);
         if (!embed) return;
         e.preventDefault();
@@ -205,7 +212,13 @@ function ProjectLink({
   return <>{children}</>;
 }
 
-function ProjectCard({ project, onEmbed }: { project: Project; onEmbed: (e: Embed) => void }) {
+function ProjectCard({
+  project,
+  onEmbed,
+}: {
+  project: Project;
+  onEmbed: (e: Embed) => void;
+}) {
   const external = !project.caseStudySlug && !!project.caseStudyUrl;
   const number = project.num.replace(/\D/g, "");
   const opens = project.caseStudySlug || project.href || project.caseStudyUrl;
@@ -230,9 +243,12 @@ function ProjectCard({ project, onEmbed }: { project: Project; onEmbed: (e: Embe
       </div>
 
       <h3 className="mt-2 font-serif text-[clamp(1.45rem,6.2vw,4rem)] leading-tight tracking-[-0.02em] dt:text-[1.75rem]">
-        <ProjectLink project={project} onEmbed={onEmbed} className="hover:opacity-60">
+        <ProjectLink
+          project={project}
+          onEmbed={onEmbed}
+          className="hover:opacity-60"
+        >
           {project.name}
-          {external ? <span aria-hidden="true"> ↗</span> : null}
         </ProjectLink>
       </h3>
 
@@ -244,7 +260,10 @@ function ProjectCard({ project, onEmbed }: { project: Project; onEmbed: (e: Embe
 
       <div className="mt-[max(0.875rem,3.7vw)] flex flex-wrap items-center gap-2 dt:mt-4">
         {project.meta.map((m) => (
-          <span key={m} className={`${LABEL} rounded-full bg-ink/[0.07] px-2.5 py-1 text-ink/70`}>
+          <span
+            key={m}
+            className={`${LABEL} rounded-full bg-ink/[0.07] px-2.5 py-1 text-ink/70`}
+          >
             {m}
           </span>
         ))}
@@ -257,7 +276,12 @@ function ProjectCard({ project, onEmbed }: { project: Project; onEmbed: (e: Embe
         <ul className="mt-[max(0.125rem,0.7vw)] flex flex-col items-start dt:mt-1">
           {project.links.map((link) => (
             <li key={link.url}>
-              <ExternalLink href={link.url} title={link.label} className={ACTION} onEmbed={onEmbed}>
+              <ExternalLink
+                href={link.url}
+                title={link.label}
+                className={ACTION}
+                onEmbed={onEmbed}
+              >
                 {link.label} <span aria-hidden="true">↗</span>
               </ExternalLink>
             </li>
@@ -292,8 +316,11 @@ function WorkView() {
   const [embed, setEmbed] = useState<Embed | null>(null);
 
   const count = (c: Category | "All") =>
-    c === "All" ? PROJECTS.length : PROJECTS.filter((p) => p.category === c).length;
-  const shown = filter === "All" ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
+    c === "All"
+      ? PROJECTS.length
+      : PROJECTS.filter((p) => p.category === c).length;
+  const shown =
+    filter === "All" ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
 
   return (
     <>
@@ -308,7 +335,9 @@ function WorkView() {
         <p className={`${LABEL} text-ink/45`}>A sample of my work</p>
 
         <div className="mt-[max(1.25rem,5vw)] flex flex-wrap items-center gap-2 dt:mt-6">
-          <span className={`${LABEL} hidden pr-1 text-ink/35 dt:inline`}>Filter:</span>
+          <span className={`${LABEL} hidden pr-1 text-ink/35 dt:inline`}>
+            Filter:
+          </span>
           {(["All", ...CATEGORIES] as const).map((c) => {
             const active = filter === c;
             return (
@@ -377,7 +406,10 @@ function Portrait() {
       <p
         className={`${LABEL} mt-4 inline-flex items-center gap-2 rounded-full border border-ink/10 bg-ink/[0.04] px-3 py-1.5 text-ink/55`}
       >
-        <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-accent" />
+        <span
+          aria-hidden="true"
+          className="size-1.5 shrink-0 rounded-full bg-accent"
+        />
         {ABOUT.caption}
       </p>
     </div>
@@ -385,7 +417,13 @@ function Portrait() {
 }
 
 /** A labelled link in the dossier's action row. */
-function Action({ label, children }: { label: string; children: React.ReactNode }) {
+function Action({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <span className="flex flex-col gap-1">
       <span className={`${LABEL} text-ink/35`}>{label}</span>
@@ -428,7 +466,10 @@ function AboutView() {
               </Link>
             </Action>
             <Action label="Mail">
-              <a href={`mailto:${CONTACT.email}`} className={`${link} [overflow-wrap:anywhere]`}>
+              <a
+                href={`mailto:${CONTACT.email}`}
+                className={`${link} [overflow-wrap:anywhere]`}
+              >
                 {CONTACT.email}
               </a>
             </Action>
@@ -443,7 +484,12 @@ function AboutView() {
               </a>
             </Action>
             <Action label="Peek">
-              <a href={CONTACT.resumeUrl} target="_blank" rel="noopener noreferrer" className={link}>
+              <a
+                href={CONTACT.resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={link}
+              >
                 Resume <span aria-hidden="true">↗</span>
               </a>
             </Action>
@@ -521,6 +567,8 @@ export default function Home() {
 
   // pb clears the fixed "Say hello" pill that sits in the corner on a phone.
   return (
-    <main className="pb-[max(5rem,20vw)] dt:pb-24">{about ? <AboutView /> : <WorkView />}</main>
+    <main className="pb-[max(5rem,20vw)] dt:pb-24">
+      {about ? <AboutView /> : <WorkView />}
+    </main>
   );
 }

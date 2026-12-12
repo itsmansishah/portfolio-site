@@ -27,7 +27,6 @@
   --color-ink: #101010;
   --color-accent: #cadd57;
   --color-spark: #a8d8e8;
-  --color-rust: #c2512c; /* the outline trailing each rolodex card */ /* the outcome figure on those bands */
 
   --font-serif: "Libre Caslon Condensed", "Libre Caslon Display", Georgia, serif;
   --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -117,29 +116,6 @@ body {
    without spinning with it. The distance is measured in JS (resting place out
    to past the band's right edge) and the turn count derives from it, so it
    reads as a real roll at any size. */
-/* Each rolodex card arrives tilted back a few degrees and settles, which is
-   what makes the turn read as a flip rather than a swap. */
-@keyframes rolodex-in {
-  from {
-    opacity: 0;
-    transform: rotate(var(--from, 8deg)) scale(0.9);
-  }
-  /* Up to full opacity in the first fifth: the card settles slowly, but it is
-     never caught looking faded. */
-  20% {
-    opacity: 1;
-  }
-  to {
-    opacity: 1;
-    transform: rotate(var(--tilt, 0deg)) scale(1);
-  }
-}
-
-.rolodex-card {
-  transform: rotate(var(--tilt, 0deg));
-  animation: rolodex-in 560ms cubic-bezier(0.22, 1.15, 0.36, 1) both;
-}
-
 @keyframes assist-roll {
   from {
     transform: translateX(var(--roll-x, 0px));
@@ -190,10 +166,6 @@ body {
     opacity: 1;
     animation: none;
     transform: none;
-  }
-
-  .rolodex-card {
-    animation: none;
   }
 
   .assist-roll,
