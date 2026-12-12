@@ -80,7 +80,13 @@ export type Decision = {
 
 /** One row of the direction explorations: a screen, shown three ways. It
  *  scrolls on a phone and sits three across on a desktop. */
-export type Gallery = { label: string; title?: string; phones: Phone[] };
+export type Gallery = {
+  label: string;
+  title?: string;
+  /** A line under the name, saying what the direction is. */
+  body?: string;
+  phones: Phone[];
+};
 
 /** One step of an abstract-to-concrete run. Three of the four panels are
  *  drawn rather than exported, so the row never waits on an asset. */
@@ -257,7 +263,7 @@ export const PROJECTS: Project[] = [
   },
   {
     num: "/05",
-    name: "Bingo",
+    name: "Bingo Card",
     blurb:
       "A web app where a year of goals becomes a 5 by 5 card you share with family and friends \u2014 from a loose idea to a clickable prototype and a build-ready spec.",
     meta: ["0-1", "Prototype", "Design System"],
@@ -479,14 +485,14 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
   {
     slug: "bingo",
-    title: "Bingo",
+    title: "Bingo Card",
     subtitle: "Twenty-five things you want to do this year.",
     intro:
       "I designed Bingo, a web app where a year of goals becomes a 5 by 5 card you share with family and friends. This is how I got from a loose idea to a clickable prototype and a build-ready spec.",
     cards: [
       { label: "Role", headline: "Product Designer", meta: "Solo, self-initiated" },
       { label: "Timeline", headline: "Dec 2026" },
-      { label: "Platform", items: ["Web app (installable)", "iOS app later"] },
+      { label: "Platform", headline: "Mobile and desktop friendly" },
       {
         label: "Tools",
         items: ["Claude for exploration and prototype", "Claude Code for build"],
@@ -498,7 +504,6 @@ export const CASE_STUDIES: CaseStudy[] = [
         { src: "/bingo/saved-card.png", label: "Saved card" },
         { src: "/bingo/check-in.png", label: "Check-in sheet" },
       ],
-      cta: { label: "Try the prototype", url: "#prototype" },
     },
     sections: [
       {
@@ -562,6 +567,7 @@ export const CASE_STUDIES: CaseStudy[] = [
           {
             label: "Direction 1",
             title: "Warm and light",
+            body: "Warm paper, serif headlines and coloured squares.",
             phones: [
               {
                 src: "/bingo/direction-1-overview.png",
@@ -583,6 +589,7 @@ export const CASE_STUDIES: CaseStudy[] = [
           {
             label: "Direction 2",
             title: "Dark and vivid",
+            body: "A dark canvas with vivid, saturated tiles.",
             phones: [
               {
                 src: "/bingo/direction-2-overview.png",
@@ -604,6 +611,7 @@ export const CASE_STUDIES: CaseStudy[] = [
           {
             label: "Direction 3",
             title: "Calm and editorial",
+            body: "Muted plum, serif italics and plenty of air.",
             phones: [
               {
                 src: "/bingo/direction-3-overview.png",

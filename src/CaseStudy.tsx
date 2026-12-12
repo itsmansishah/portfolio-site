@@ -289,78 +289,51 @@ function Phones({
 /** One screen explored three ways. Three across on a desktop; on a phone it
  *  becomes a snapping track, with arrows, since three won't fit. */
 function Gallery({ gallery }: { gallery: GalleryType }) {
-  const track = useRef<HTMLDivElement>(null);
-
-  const nudge = (dir: number) => {
-    const el = track.current;
-    if (!el) return;
-    el.scrollBy({
-      left: dir * Math.max(240, el.clientWidth * 0.8),
-      behavior: "smooth",
-    });
-  };
-
-  const arrow =
-    "grid size-11 place-items-center rounded-full border-[1.5px] border-ink text-ink transition hover:bg-ink hover:text-paper";
-
   return (
-    <div className="mt-[max(2.5rem,10vw)] dt:mt-16">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <p className={`${LABEL} text-ink/40`}>{gallery.label}</p>
-          {gallery.title && (
-            <p className="mt-1.5 font-serif text-[calc(var(--text-body)*1.7)] leading-tight tracking-[-0.01em]">
-              {gallery.title}
-            </p>
-          )}
-        </div>
-        {/* Only where the track actually scrolls. */}
-        <div className="flex gap-3 dt:hidden">
-          <button
-            type="button"
-            className={arrow}
-            aria-label="Previous screens"
-            onClick={() => nudge(-1)}
+    <div
+      tabIndex={0}
+      role="region"
+      aria-label={
+        gallery.title ? `${gallery.label}: ${gallery.title}` : gallery.label
+      }
+      className="mt-[max(2.5rem,10vw)] flex snap-x snap-mandatory gap-[max(0.9rem,3.6vw)] overflow-x-auto pb-5 [scroll-padding-left:8.5rem] dt:mt-14 dt:gap-6 dt:overflow-visible dt:pb-0"
+    >
+      {/* Sticky, so the direction stays named while its screens scroll past.
+          The fade keeps a slide from colliding with the name under it. */}
+      <div className="sticky left-0 z-10 w-[8.5rem] shrink-0 bg-[linear-gradient(90deg,var(--color-paper)_calc(100%-1rem),transparent)] pr-4 dt:w-[13rem] dt:bg-none dt:pr-0">
+        <p className={`${LABEL} text-ink/40`}>{gallery.label}</p>
+        {gallery.title && (
+          <p className="mt-2 font-serif text-[calc(var(--text-body)*1.6)] leading-tight tracking-[-0.01em] dt:text-[1.75rem]">
+            {gallery.title}
+          </p>
+        )}
+        {gallery.body && (
+          <p
+            // A step down on a phone, where the column is only so wide.
+            className={`${COPY} mt-2.5 text-[max(10px,2.8vw)] text-ink/50 dt:text-body`}
           >
-            <span aria-hidden="true">&larr;</span>
-          </button>
-          <button
-            type="button"
-            className={arrow}
-            aria-label="Next screens"
-            onClick={() => nudge(1)}
-          >
-            <span aria-hidden="true">&rarr;</span>
-          </button>
-        </div>
+            {gallery.body}
+          </p>
+        )}
       </div>
 
-      <div
-        ref={track}
-        tabIndex={0}
-        role="region"
-        aria-label={`${gallery.label} screens in three design directions`}
-        className="mt-5 flex snap-x snap-mandatory gap-[max(1rem,4vw)] overflow-x-auto pb-5 dt:grid dt:grid-cols-3 dt:gap-5 dt:overflow-visible dt:pb-0"
-      >
-        {gallery.phones.map((phone) => (
-          <figure
-            key={phone.label}
-            className="m-0 w-[min(68vw,17rem)] shrink-0 snap-start dt:w-auto"
-          >
-            <PhoneShot phone={phone} />
-            {phone.caption && (
-              <figcaption className={`${COPY} mt-3 text-ink/50`}>
-                {phone.caption}
-              </figcaption>
-            )}
-          </figure>
-        ))}
-      </div>
+      {gallery.phones.map((phone) => (
+        <figure
+          key={phone.label}
+          className="m-0 w-[9.75rem] shrink-0 snap-start dt:w-[12rem]"
+        >
+          <PhoneShot phone={phone} />
+          {phone.caption && (
+            <figcaption className={`${COPY} mt-3 text-ink/50`}>
+              {phone.caption}
+            </figcaption>
+          )}
+        </figure>
+      ))}
     </div>
   );
 }
 
-/** The project's palette, as a row of swatches with their names and hexes. */
 function Palette({ palette }: { palette: SwatchType[] }) {
   return (
     <div className="mt-6 grid grid-cols-3 gap-[max(0.6rem,2.4vw)] dt:mt-8 dt:grid-cols-6 dt:gap-4">
@@ -479,7 +452,9 @@ function StepPanel({ step }: { step: StepType }) {
   if (step.kind === "doc") {
     return (
       <div className={`${card} flex flex-col`} aria-hidden="true">
-        <Bar w="56%" ink />
+        <p className="font-mono text-[max(6.5px,1.7vw)] font-medium tracking-[0.16em] text-ink/45 uppercase dt:text-[8px]">
+          User stories
+        </p>
         <div className="mt-[max(0.75rem,3vw)] flex flex-1 flex-col justify-between dt:mt-4">
           {STORIES.map((story, i) => (
             <div key={i} className="flex items-start gap-1.5">
@@ -1019,17 +994,26 @@ function ReflectionBlock({ reflection }: { reflection: ReflectionType }) {
       <p className={`${LABEL} text-[#6d28d9]`}>{reflection.kicker}</p>
       <h2 className={`${HEADING} mt-4`}>{reflection.title}</h2>
 
-      <div className="mt-6 grid gap-3 dt:mt-8 dt:grid-cols-3 dt:gap-4">
+      {/* A list rather than a third row of cards, so the close reads
+          differently from the handoff section above it. */}
+      <ol className="mt-[max(1.75rem,7vw)] dt:mt-10">
         {reflection.cards.map((card) => (
-          <div key={card.label} className="rounded-xl bg-ink/[0.045] px-5 py-5">
-            <p className={`${LABEL} text-[#6d28d9]`}>{card.label}</p>
-            <p className="mt-3 font-serif text-[calc(var(--text-body)*1.45)] leading-snug tracking-[-0.01em]">
-              {card.title}
+          <li
+            key={card.label}
+            className="border-t border-ink/12 py-[max(1.25rem,5vw)] last:border-b dt:grid dt:grid-cols-12 dt:gap-10 dt:py-8"
+          >
+            <div className="dt:col-span-5">
+              <p className={`${LABEL} text-[#6d28d9]`}>{card.label}</p>
+              <p className="mt-2 font-serif text-[calc(var(--text-body)*1.7)] leading-snug tracking-[-0.01em] dt:text-[1.75rem]">
+                {card.title}
+              </p>
+            </div>
+            <p className={`${COPY} mt-3 text-ink/60 dt:col-span-7 dt:mt-0`}>
+              {card.body}
             </p>
-            <p className={`${COPY} mt-3 text-ink/60`}>{card.body}</p>
-          </div>
+          </li>
         ))}
-      </div>
+      </ol>
 
       {reflection.note && (
         <p
