@@ -76,6 +76,10 @@ export type Decision = {
   phones?: Phone[];
 };
 
+/** One row of the direction explorations: a screen, shown three ways. It
+ *  scrolls on a phone and sits three across on a desktop. */
+export type Gallery = { label: string; phones: Phone[] };
+
 /** One step of an abstract-to-concrete run. Three of the four panels are
  *  drawn rather than exported, so the row never waits on an asset. */
 export type Step = {
@@ -119,6 +123,8 @@ export type Section = {
   palette?: Swatch[];
   /** The abstract-to-concrete run of panels. */
   progression?: Progression;
+  /** Labelled rows of alternative directions for the same screen. */
+  galleries?: Gallery[];
   /** Bulleted beats — only on the dark band. */
   list?: string[];
   /** A single call to action — only on the dark band. */
@@ -236,7 +242,7 @@ export const PROJECTS: Project[] = [
     num: "/05",
     name: "Bingo",
     blurb:
-      "A web app where a year of goals becomes a 5 by 5 card you share with your sisters and friends \u2014 from a loose idea to a clickable prototype and a build-ready spec.",
+      "A web app where a year of goals becomes a 5 by 5 card you share with family and friends \u2014 from a loose idea to a clickable prototype and a build-ready spec.",
     meta: ["0-1", "Prototype", "Design System"],
     role: "Product Designer",
     company: "Side Quest",
@@ -467,7 +473,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     ],
     summary: {
       kicker: "A shared goal card",
-      body: "I designed Bingo, a web app where a year of goals becomes a 5 by 5 card you share with your sisters and friends. This is how I got from a loose idea to a clickable prototype and a build-ready spec.",
+      body: "I designed Bingo, a web app where a year of goals becomes a 5 by 5 card you share with family and friends. This is how I got from a loose idea to a clickable prototype and a build-ready spec.",
       phones: [
         { src: "/bingo/goal-page.png", label: "Goal page" },
         { src: "/bingo/saved-card.png", label: "Saved card" },
@@ -480,8 +486,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         title:
           "Goal apps feel like homework. I wanted one that feels like a game you play with people you love.",
         body: [
-          "It started with a question: what if a year of goals felt like a game you play with the people you love, instead of a list you owe yourself? Bingo had the right shape. Twenty-five squares, a free space in the middle, and a win that comes from doing a mix of things rather than one thing perfectly.",
-          "I wanted to build the version I\u2019d actually open, and share with my sisters and friends.",
+          "My sisters and I have a tradition of making goal bingo cards every year, and my favorite part is checking in with each other and learning what we\u2019re all into. I built this app so we can keep playing it together, and so friends can join in too.",
         ],
         cards: [
           {
@@ -532,12 +537,36 @@ export const CASE_STUDIES: CaseStudy[] = [
       {
         kicker: "03 \u2014 Exploring directions",
         title: "Developing design & direction.",
-        shot: { src: "/bingo/directions.png", label: "DIRECTIONS.PNG" },
-        layout: "wide",
+        galleries: [
+          {
+            label: "Overview",
+            phones: [
+              { src: "/bingo/direction-overview-1.png", label: "Overview, option 1" },
+              { src: "/bingo/direction-overview-2.png", label: "Overview, option 2" },
+              { src: "/bingo/direction-overview-3.png", label: "Overview, option 3" },
+            ],
+          },
+          {
+            label: "Check-in",
+            phones: [
+              { src: "/bingo/direction-check-in-1.png", label: "Check-in, option 1" },
+              { src: "/bingo/direction-check-in-2.png", label: "Check-in, option 2" },
+              { src: "/bingo/direction-check-in-3.png", label: "Check-in, option 3" },
+            ],
+          },
+          {
+            label: "Edit bingo board",
+            phones: [
+              { src: "/bingo/direction-edit-board-1.png", label: "Edit bingo board, option 1" },
+              { src: "/bingo/direction-edit-board-2.png", label: "Edit bingo board, option 2" },
+              { src: "/bingo/direction-edit-board-3.png", label: "Edit bingo board, option 3" },
+            ],
+          },
+        ],
       },
       {
         kicker: "04 \u2014 Key decisions",
-        title: "Four problems that shaped the product.",
+        title: "Three problems that shaped the product.",
         decisions: [
           {
             letter: "A",
@@ -608,10 +637,11 @@ export const CASE_STUDIES: CaseStudy[] = [
         ],
       },
       {
-        kicker: "05 \u2014 Decision D \u00b7 Color",
-        title: "Making it feel like Bingo, not like a word game.",
-        body: [
-          "My first palette looked too close to the daily puzzle games people already know. I moved to a teal, pink, moss and coral set with a plum-black ink and checked every pairing for contrast.",
+        kicker: "05 \u2014 System",
+        title: "One small system, built to hand off.",
+        cards: [
+          { title: "Newsreader", body: "Headlines and goal titles." },
+          { title: "Instrument Sans", body: "Interface and labels." },
         ],
         palette: [
           { name: "Paper", hex: "#F3EEE9" },
@@ -621,37 +651,13 @@ export const CASE_STUDIES: CaseStudy[] = [
           { name: "Move", hex: "#CBD28B" },
           { name: "Taste", hex: "#F29A7F" },
         ],
-        cards: [
-          {
-            num: "Measured contrast",
-            title: "Every pairing checked",
-            body: "Ink on paper 14.7:1. Muted text 5.3:1. Labels 4.9:1. Danger red on white 8.4:1. Ink on the four tints 7.8 to 10.6:1.",
-          },
-          {
-            num: "Open issue",
-            title: "Teal and moss sit close in lightness",
-            body: "Color-blind users need a second cue, so completed squares carry a check mark and each category has a name.",
-          },
-        ],
+        cta: {
+          label: "Open the design system",
+          url: "https://claude.ai/artifact/BLAK11iw8QrrgZm9MRF7qb",
+        },
       },
       {
-        kicker: "06 \u2014 System",
-        title: "One small system, built to hand off.",
-        body: [
-          "Two typefaces, one ink, four category colors. A design system page holds tokens and component previews so the build matches the design.",
-        ],
-        cards: [
-          { num: "Typeface", title: "Newsreader", body: "Headlines and goal titles." },
-          { num: "Typeface", title: "Instrument Sans", body: "Interface and labels." },
-          {
-            num: "Radii",
-            title: "6 \u00b7 14 \u00b7 22 \u00b7 pill",
-            body: "Square 6, card 14, sheet 22, pill fully rounded.",
-          },
-        ],
-      },
-      {
-        kicker: "07 \u2014 Prototype",
+        kicker: "06 \u2014 Prototype",
         title: "Not just screens: a card you can actually play.",
         body: [
           "Where I hadn\u2019t designed a screen yet, I filled the gap as a UX partner would: sign-in with an emailed code, build and shuffle, check-ins with voice memos, a bingo moment, groups, invites, and error and offline states.",
@@ -666,7 +672,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         layout: "band",
       },
       {
-        kicker: "08 \u2014 Handoff",
+        kicker: "07 \u2014 Handoff",
         title: "From design to build.",
         body: [
           "A written spec covers the stack (Next.js, Supabase, installable web app first), link-only invites and the launch tabs. A prompt I wrote handles the shortening behavior with the Claude API, with a fallback if it fails. The App Store version comes after the web app.",
@@ -685,7 +691,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
     ],
     reflection: {
-      kicker: "09 \u2014 Reflection",
+      kicker: "08 \u2014 Reflection",
       title: "What I\u2019d do next.",
       cards: [
         {

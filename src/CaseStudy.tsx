@@ -11,6 +11,7 @@ import {
   type CaseStudy as CaseStudyType,
   type Decision as DecisionType,
   type FactCard,
+  type Gallery as GalleryType,
   type Phone as PhoneType,
   type Panel as PanelType,
   type Preview as PreviewType,
@@ -243,6 +244,58 @@ function Phones({
           <PhoneShot phone={phone} dark={dark} />
         </div>
       ))}
+    </div>
+  );
+}
+
+/** One screen explored three ways. Three across on a desktop; on a phone it
+ *  becomes a snapping track, with arrows, since three won't fit. */
+function Gallery({ gallery }: { gallery: GalleryType }) {
+  const track = useRef<HTMLDivElement>(null);
+
+  const nudge = (dir: number) => {
+    const el = track.current;
+    if (!el) return;
+    el.scrollBy({
+      left: dir * Math.max(240, el.clientWidth * 0.8),
+      behavior: "smooth",
+    });
+  };
+
+  const arrow =
+    "grid size-11 place-items-center rounded-full border-[1.5px] border-ink text-ink transition hover:bg-ink hover:text-paper";
+
+  return (
+    <div className="mt-[max(2.5rem,10vw)] dt:mt-16">
+      <div className="flex items-center justify-between gap-4">
+        <p className={`${LABEL} text-ink/40`}>{gallery.label}</p>
+        {/* Only where the track actually scrolls. */}
+        <div className="flex gap-3 dt:hidden">
+          <button type="button" className={arrow} aria-label="Previous screens" onClick={() => nudge(-1)}>
+            <span aria-hidden="true">&larr;</span>
+          </button>
+          <button type="button" className={arrow} aria-label="Next screens" onClick={() => nudge(1)}>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+      </div>
+
+      <div
+        ref={track}
+        tabIndex={0}
+        role="region"
+        aria-label={`${gallery.label} screens in three design directions`}
+        className="mt-5 flex snap-x snap-mandatory gap-[max(1rem,4vw)] overflow-x-auto pb-5 dt:grid dt:grid-cols-3 dt:gap-5 dt:overflow-visible dt:pb-0"
+      >
+        {gallery.phones.map((phone) => (
+          <div
+            key={phone.label}
+            className="w-[min(68vw,17rem)] shrink-0 snap-start dt:w-auto"
+          >
+            <PhoneShot phone={phone} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -609,12 +662,16 @@ function Section({
   const note = section.note ? (
     <p className={`${COPY} ${MEASURE} mt-6 text-ink/55 dt:mt-8`}>{section.note}</p>
   ) : null;
+  // An off-site link opens in its own tab and says so with the arrow.
+  const ctaExternal = /^https?:/.test(section.cta?.url ?? "");
   const cta = section.cta ? (
     <a
       href={section.cta.url}
+      {...(ctaExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={`${LABEL} mt-[max(2rem,8vw)] inline-flex items-center gap-2 rounded-full bg-ink px-[max(1.5rem,6vw)] py-[max(0.85rem,3.4vw)] text-paper transition hover:opacity-80 dt:mt-10 dt:px-7 dt:py-4`}
     >
-      {section.cta.label} <span aria-hidden="true">&rarr;</span>
+      {section.cta.label}{" "}
+      <span aria-hidden="true">{ctaExternal ? "\u2197" : "\u2192"}</span>
     </a>
   ) : null;
 
@@ -690,6 +747,22 @@ function Section({
     );
   }
 
+  // One screen, explored three ways, a row per screen.
+  if (section.galleries?.length) {
+    return (
+      <section className={`${WRAP} ${pad} rise`}>
+        {kicker}
+        {heading}
+        {body && <div className="mt-4">{body}</div>}
+        {section.galleries.map((gallery) => (
+          <Gallery key={gallery.label} gallery={gallery} />
+        ))}
+        {cta}
+        {note}
+      </section>
+    );
+  }
+
   // The abstract-to-concrete run.
   if (section.progression) {
     return (
@@ -715,8 +788,6 @@ function Section({
         {heading}
         {body && <div className="mt-4">{body}</div>}
 
-        {section.palette && <Palette palette={section.palette} />}
-
         {section.cards?.length ? (
           <div className={`mt-6 grid gap-3 dt:mt-8 ${cols} dt:gap-4`}>
             {section.cards.map((card) => (
@@ -739,6 +810,8 @@ function Section({
             ))}
           </div>
         ) : null}
+
+        {section.palette && <Palette palette={section.palette} />}
 
         {cta}
         {note}
