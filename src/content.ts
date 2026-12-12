@@ -158,9 +158,12 @@ export type CaseStudy = {
   title: string;
   subtitle: string;
   cards: FactCard[];
+  /** A lead paragraph under the subtitle, above the fact cards. */
+  intro?: string;
   summary: {
     kicker?: string;
-    body: string;
+    /** Left out where the intro already carries the paragraph. */
+    body?: string;
     list?: string[];
     shot?: Shot;
     panel?: Panel;
@@ -462,6 +465,8 @@ export const CASE_STUDIES: CaseStudy[] = [
     slug: "bingo",
     title: "Bingo",
     subtitle: "Twenty-five things you want to do this year.",
+    intro:
+      "I designed Bingo, a web app where a year of goals becomes a 5 by 5 card you share with family and friends. This is how I got from a loose idea to a clickable prototype and a build-ready spec.",
     cards: [
       { label: "Role", headline: "Product Designer", meta: "Solo, self-initiated" },
       { label: "Timeline", headline: "Dec 2026" },
@@ -473,7 +478,6 @@ export const CASE_STUDIES: CaseStudy[] = [
     ],
     summary: {
       kicker: "A shared goal card",
-      body: "I designed Bingo, a web app where a year of goals becomes a 5 by 5 card you share with family and friends. This is how I got from a loose idea to a clickable prototype and a build-ready spec.",
       phones: [
         { src: "/bingo/goal-page.png", label: "Goal page" },
         { src: "/bingo/saved-card.png", label: "Saved card" },

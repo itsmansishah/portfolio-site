@@ -991,6 +991,15 @@ export default function CaseStudy({ study }: { study: CaseStudyType }) {
         >
           {study.subtitle}
         </p>
+
+        {study.intro && (
+          <p
+            className={`${COPY} ${MEASURE} rise mt-4 text-ink/70`}
+            style={delay(180)}
+          >
+            {study.intro}
+          </p>
+        )}
       </header>
 
       <div
@@ -1004,22 +1013,34 @@ export default function CaseStudy({ study }: { study: CaseStudyType }) {
         ))}
       </div>
 
-      {/* Full-bleed dark band: the one-paragraph version of the project. */}
+      {/* Full-bleed dark band: the one-paragraph version of the project.
+          Where the header's intro already carries that paragraph, the band
+          drops to one centred column and is purely the screens. */}
       <section className="mt-[max(3rem,10vw)] bg-[linear-gradient(180deg,#23333f_0%,#151e25_45%,#06080b_100%)] py-[max(3rem,12vw)] text-paper dt:mt-20 dt:py-24">
         <div
-          className={`${WRAP} grid items-center gap-[max(3.5rem,14vw)] dt:grid-cols-2 dt:gap-14`}
+          className={`${WRAP} grid items-center gap-[max(2.5rem,10vw)] ${
+            study.summary.body
+              ? "dt:grid-cols-2 dt:gap-14"
+              : "justify-items-center text-center"
+          }`}
         >
-          <div>
+          <div className={study.summary.body ? "" : "contents"}>
             {study.summary.kicker && (
-              <p className={`${LABEL} mb-5 text-spark`}>
+              <p
+                className={`${LABEL} text-spark ${
+                  study.summary.body ? "mb-5" : ""
+                }`}
+              >
                 {study.summary.kicker}
               </p>
             )}
-            <p
-              className={`${COPY} ${MEASURE_TIGHT} text-white [line-height:2]`}
-            >
-              {study.summary.body}
-            </p>
+            {study.summary.body && (
+              <p
+                className={`${COPY} ${MEASURE_TIGHT} text-white [line-height:2]`}
+              >
+                {study.summary.body}
+              </p>
+            )}
             {study.summary.list && (
               <ol
                 className={`${COPY} ${MEASURE_TIGHT} mt-2 space-y-1 text-white [line-height:2]`}
@@ -1037,7 +1058,9 @@ export default function CaseStudy({ study }: { study: CaseStudyType }) {
           {study.summary.panel ? (
             <Panel panel={study.summary.panel} />
           ) : study.summary.phones ? (
-            <Phones phones={study.summary.phones} dark />
+            // w-full so the row keeps its width when the band is one
+            // centred column; the caps on each phone hold the size.
+            <Phones phones={study.summary.phones} dark className="w-full" />
           ) : (
             study.summary.shot && <Shot shot={study.summary.shot} dark />
           )}
