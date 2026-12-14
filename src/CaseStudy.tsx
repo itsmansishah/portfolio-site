@@ -1028,7 +1028,9 @@ function ReflectionBlock({ reflection }: { reflection: ReflectionType }) {
 
 /** The ask: opens a note requesting the deck for this project. Only on the
  *  studies that can't show the whole thing here. */
-function RequestLink({
+/** The route to the full case study: a link where it lives somewhere else,
+ *  an ask by email where it can't be shown at all. */
+function FullStudyLink({
   study,
   variant = "pill",
   className = "",
@@ -1044,15 +1046,22 @@ function RequestLink({
       ? "rounded-full bg-accent px-[max(1.75rem,7vw)] py-[max(0.9rem,3.5vw)] text-ink hover:brightness-95 dt:px-9 dt:py-4"
       : "border-b border-ink pb-1 pt-3 hover:opacity-60";
 
+  const away = !!study.fullUrl;
+
   return (
     <a
-      href={`mailto:${CONTACT.email}?subject=${encodeURIComponent(
-        `Request to see the ${study.title} case study`,
-      )}`}
+      href={
+        study.fullUrl ??
+        `mailto:${CONTACT.email}?subject=${encodeURIComponent(
+          `Request to see the ${study.title} case study`,
+        )}`
+      }
+      {...(away ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={`${LABEL} inline-flex items-center gap-2 transition ${chrome} ${className}`}
       style={style}
     >
-      Request the full case study <span aria-hidden="true">&rarr;</span>
+      {away ? "View the full case study" : "Request the full case study"}{" "}
+      <span aria-hidden="true">{away ? "\u2197" : "\u2192"}</span>
     </a>
   );
 }
@@ -1145,8 +1154,8 @@ export default function CaseStudy({ study }: { study: CaseStudyType }) {
               </a>
             )}
 
-            {study.request && (
-              <RequestLink
+            {(study.request || study.fullUrl) && (
+              <FullStudyLink
                 study={study}
                 variant="link"
                 className="rise mt-2"
@@ -1253,9 +1262,9 @@ export default function CaseStudy({ study }: { study: CaseStudyType }) {
         </section>
       )}
 
-      {study.request && (
+      {(study.request || study.fullUrl) && (
         <div className={`${WRAP} py-[max(3.5rem,11vw)] text-center dt:py-24`}>
-          <RequestLink study={study} />
+          <FullStudyLink study={study} />
         </div>
       )}
 

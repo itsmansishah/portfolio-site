@@ -187,6 +187,9 @@ export type CaseStudy = {
   /** Shows the "request the full case study" ask \u2014 for work that can't be
    *  shown in full here. A self-initiated project is already all here. */
   request?: boolean;
+  /** Where the full case study lives, when it lives somewhere else. Takes
+   *  the place of the ask, since there is no longer anything to request. */
+  fullUrl?: string;
   /** Sets the screens beside the opening copy, in place of the dark band. */
   hero?: {
     kicker?: string;
@@ -286,7 +289,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   {
     slug: "describe-to-design",
     title: "Describe to Design",
-    request: true,
+    fullUrl: "https://www.figma.com/deck/P8vu3YyyiS7zc8KSAgPY1Z",
     subtitle:
       "Lowered the barrier to complex automation through natural language.",
     cards: [
