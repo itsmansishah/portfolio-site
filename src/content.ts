@@ -77,6 +77,10 @@ export type Phone = {
   /** Where the device sits inside a mockup recording, as fractions of the
    *  source, so the empty space around it can be cropped away. */
   trim?: { x: number; y: number; w: number; h: number };
+  /** The device's own corner radius, so the crop follows its curve instead
+   *  of a rectangle. A CSS border-radius: horizontal / vertical, each a
+   *  percentage of the cropped box. */
+  corner?: string;
 };
 
 /** One lettered decision in a case study: the problem, what I chose, and why,
@@ -839,6 +843,10 @@ export const CASE_STUDIES: CaseStudy[] = [
             // 1920 recording, so the cream around it is cropped off.
             ratio: "836 / 1744",
             trim: { x: 122 / 1080, y: 88 / 1920, w: 836 / 1080, h: 1744 / 1920 },
+            // Its corners run to a radius of 110, which is 13.16% of that
+            // box across and 6.31% down. Stated both ways, the arc stays
+            // circular at whatever size the frame is drawn.
+            corner: "13.16% / 6.31%",
           },
         ],
         cta: {

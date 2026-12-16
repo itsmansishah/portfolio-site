@@ -209,7 +209,12 @@ function PhoneShot({
   } shadow-[0_28px_56px_-32px_rgba(16,16,16,0.55)] dt:rounded-[1.75rem]`;
   // Inline, not a class: Tailwind only builds the class names it can see in
   // the source, and this one comes from the content.
-  const shape = { aspectRatio: phone.ratio ?? "390 / 844" };
+  const shape = {
+    aspectRatio: phone.ratio ?? "390 / 844",
+    // Beats the frame's own radius, so the clip follows the device's curve
+    // and no background shows past it at the corners.
+    ...(phone.corner ? { borderRadius: phone.corner } : {}),
+  };
   const fill = "block h-full w-full object-cover object-top";
 
   if (phone.src && !failed) {
