@@ -212,11 +212,13 @@ export function LazyClip({
   src,
   title,
   className,
+  style,
   onError,
 }: {
   src: string;
   title: string;
   className?: string;
+  style?: CSSProperties;
   onError?: () => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -255,6 +257,7 @@ export function LazyClip({
       playsInline
       preload="none"
       className={className}
+      style={style}
     />
   );
 }

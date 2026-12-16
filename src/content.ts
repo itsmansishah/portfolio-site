@@ -74,6 +74,9 @@ export type Phone = {
   /** The frame's shape, where the screen isn't the usual 390 by 844.
    *  A recording of a 16:9 phone is "9 / 16". */
   ratio?: string;
+  /** Where the device sits inside a mockup recording, as fractions of the
+   *  source, so the empty space around it can be cropped away. */
+  trim?: { x: number; y: number; w: number; h: number };
 };
 
 /** One lettered decision in a case study: the problem, what I chose, and why,
@@ -830,9 +833,12 @@ export const CASE_STUDIES: CaseStudy[] = [
         ],
         phones: [
           {
-            src: "/bingo/app-mobile.mp4",
+            src: "/bingo/app-phone.mp4",
             label: "The prototype on a phone",
-            ratio: "9 / 16",
+            // The device sits at 122,88 and is 836 by 1744 of the 1080 by
+            // 1920 recording, so the cream around it is cropped off.
+            ratio: "836 / 1744",
+            trim: { x: 122 / 1080, y: 88 / 1920, w: 836 / 1080, h: 1744 / 1920 },
           },
         ],
         cta: {

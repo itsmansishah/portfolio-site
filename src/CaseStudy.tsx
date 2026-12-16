@@ -214,14 +214,30 @@ function PhoneShot({
 
   if (phone.src && !failed) {
     const clip = /\.(mp4|webm)$/.test(phone.src);
+    // A mockup recorded with empty space around the device: blow the source
+    // up and slide it, so the frame holds the device and nothing else.
+    const t = phone.trim;
+    const media = t
+      ? {
+          className: "absolute max-w-none",
+          style: {
+            width: `${100 / t.w}%`,
+            height: `${100 / t.h}%`,
+            left: `${(-t.x / t.w) * 100}%`,
+            top: `${(-t.y / t.h) * 100}%`,
+          },
+        }
+      : { className: fill, style: undefined };
+
     return (
-      <div className={frame} style={shape}>
+      <div className={`${frame} relative`} style={shape}>
         {clip ? (
           <LazyClip
             src={phone.src}
             title={phone.label}
             onError={() => setFailed(true)}
-            className={fill}
+            className={media.className}
+            style={media.style}
           />
         ) : (
           <img
@@ -230,7 +246,8 @@ function PhoneShot({
             onError={() => setFailed(true)}
             // Anchored to the top: a phone screen's header is the part that
             // identifies it, so that is the part a tight crop should keep.
-            className={fill}
+            className={media.className}
+            style={media.style}
           />
         )}
       </div>
