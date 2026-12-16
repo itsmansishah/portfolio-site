@@ -71,6 +71,9 @@ export type Phone = {
   label: string;
   /** A line under the frame, naming the screen. */
   caption?: string;
+  /** The frame's shape, where the screen isn't the usual 390 by 844.
+   *  A recording of a 16:9 phone is "9 / 16". */
+  ratio?: string;
 };
 
 /** One lettered decision in a case study: the problem, what I chose, and why,
@@ -825,7 +828,13 @@ export const CASE_STUDIES: CaseStudy[] = [
           "Complete a line for a bingo",
           "Cheer on a friend\u2019s card in a group",
         ],
-        phones: [{ src: "/bingo/bingo-moment.png", label: "The bingo moment" }],
+        phones: [
+          {
+            src: "/bingo/app-mobile.mp4",
+            label: "The prototype on a phone",
+            ratio: "9 / 16",
+          },
+        ],
         cta: {
           label: "Open the prototype",
           url: "https://claude.ai/artifact/6DHzbaQRowWXxbwKzNCjWh",

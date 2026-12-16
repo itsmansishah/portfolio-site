@@ -207,25 +207,40 @@ function PhoneShot({
   const frame = `overflow-hidden rounded-[1.4rem] border ${
     dark ? "border-paper/20 bg-paper/5" : "border-ink/12 bg-ink/[0.04]"
   } shadow-[0_28px_56px_-32px_rgba(16,16,16,0.55)] dt:rounded-[1.75rem]`;
+  // Inline, not a class: Tailwind only builds the class names it can see in
+  // the source, and this one comes from the content.
+  const shape = { aspectRatio: phone.ratio ?? "390 / 844" };
+  const fill = "block h-full w-full object-cover object-top";
 
   if (phone.src && !failed) {
+    const clip = /\.(mp4|webm)$/.test(phone.src);
     return (
-      <div className={frame}>
-        <img
-          src={phone.src}
-          alt={phone.label}
-          onError={() => setFailed(true)}
-          // Anchored to the top: a phone screen's header is the part that
-          // identifies it, so that is the part a tight crop should keep.
-          className="block aspect-[390/844] w-full object-cover object-top"
-        />
+      <div className={frame} style={shape}>
+        {clip ? (
+          <LazyClip
+            src={phone.src}
+            title={phone.label}
+            onError={() => setFailed(true)}
+            className={fill}
+          />
+        ) : (
+          <img
+            src={phone.src}
+            alt={phone.label}
+            onError={() => setFailed(true)}
+            // Anchored to the top: a phone screen's header is the part that
+            // identifies it, so that is the part a tight crop should keep.
+            className={fill}
+          />
+        )}
       </div>
     );
   }
 
   return (
     <div
-      className={`${frame} flex aspect-[390/844] items-center justify-center px-2 text-center`}
+      className={`${frame} flex items-center justify-center px-2 text-center`}
+      style={shape}
     >
       <span className={`${LABEL} ${dark ? "text-paper/40" : "text-ink/35"}`}>
         {phone.label}
