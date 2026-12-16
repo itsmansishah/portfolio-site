@@ -43,7 +43,7 @@ function Hero() {
         className="rise mt-[max(1.5rem,6vw)] max-w-[46ch] font-mono text-[clamp(0.875rem,3.9vw,2.6rem)] leading-[1.75] text-ink/70 dt:mt-7 dt:max-w-[64ch] dt:text-[1rem]"
         style={delay(200)}
       >
-        As a Sr UX designer, I love transforming complicated tools into
+        As a Sr. Product Designer, I love transforming complicated tools into
         intuitive experiences. I believe everyday software should make life feel
         a little lighter, easier, and much more human
       </p>
