@@ -826,6 +826,10 @@ export const CASE_STUDIES: CaseStudy[] = [
           "Cheer on a friend\u2019s card in a group",
         ],
         phones: [{ src: "/bingo/bingo-moment.png", label: "The bingo moment" }],
+        cta: {
+          label: "Open the prototype",
+          url: "https://claude.ai/artifact/6DHzbaQRowWXxbwKzNCjWh",
+        },
         layout: "band",
       },
       {

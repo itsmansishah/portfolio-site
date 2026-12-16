@@ -780,11 +780,16 @@ function Section({
             )}
 
             {section.cta && (
+              // Same off-site handling as the light sections' button.
               <a
                 href={section.cta.url}
+                {...(ctaExternal
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {})}
                 className={`${LABEL} mt-[max(1.75rem,7vw)] inline-flex items-center gap-2 rounded-full bg-paper px-[max(1.5rem,6vw)] py-[max(0.85rem,3.4vw)] text-ink transition hover:opacity-80 dt:mt-8 dt:px-7 dt:py-4`}
               >
-                {section.cta.label} <span aria-hidden="true">&rarr;</span>
+                {section.cta.label}{" "}
+                <span aria-hidden="true">{ctaExternal ? "\u2197" : "\u2192"}</span>
               </a>
             )}
           </div>
