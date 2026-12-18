@@ -1,4 +1,5 @@
 import CaseStudy from "./CaseStudy";
+import Cursor from "./Cursor";
 import Home from "./Home";
 import RacesPage from "./races/RacesPage";
 import { CASE_STUDIES } from "./content";
@@ -23,6 +24,9 @@ export default function App() {
   const study = slug ? CASE_STUDIES.find((s) => s.slug === slug) : null;
 
   return (
+    // The dot sits outside the wrapper: overflow-x-clip would clip it, fixed
+    // position and all.
+    <>
     <div className="min-h-screen overflow-x-clip bg-paper text-ink">
       <Nav />
       {path === "/" || path === "" ? (
@@ -36,5 +40,7 @@ export default function App() {
       )}
       <Footer />
     </div>
+    <Cursor />
+    </>
   );
 }

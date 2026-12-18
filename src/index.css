@@ -161,6 +161,42 @@ body {
   }
 }
 
+/* The pointer, as a dot. Only once the script has mounted one, so a page
+   without it keeps the pointer it came with. */
+.dotted,
+.dotted * {
+  cursor: none !important;
+}
+
+.dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #fff;
+  /* Against the paper this comes out black; against the dark bands, light.
+     One dot, visible the whole way down. */
+  mix-blend-mode: difference;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 180ms ease,
+    background-color 180ms ease;
+}
+
+.dot[data-on="true"] {
+  opacity: 1;
+}
+
+/* Over anything clickable: the green, stated plainly rather than blended. */
+.dot[data-live="true"] {
+  background: var(--color-accent);
+  mix-blend-mode: normal;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rise {
     opacity: 1;
