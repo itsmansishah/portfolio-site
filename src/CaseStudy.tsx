@@ -410,63 +410,68 @@ function Gallery({ gallery }: { gallery: GalleryType }) {
 /** Two things and what each can do. Built as a real table because that is
  *  what it is, and because the row where the lower tier wins only reads as
  *  absurd when you can run your eye down the column and see the gap. */
-function Compare({ compare, dark }: { compare: CompareType; dark?: boolean }) {
-  const line = dark ? "border-paper/15" : "border-ink/12";
-  const quiet = dark ? "text-paper/45" : "text-ink/45";
-  const yes = dark ? "text-spark" : "text-[#6d28d9]";
+function Compare({ compare }: { compare: CompareType }) {
+  // Always a white card, light band or dark: it has to read as an exhibit
+  // you stop at, not as more of the running text around it.
+  const line = "border-ink/12";
+  const quiet = "text-ink/45";
+  const yes = "text-[#6d28d9]";
 
   return (
-    <table className="mt-8 w-full border-collapse text-left dt:mt-10">
-      <caption className="sr-only">
-        {compare.columns[0]} compared with {compare.columns[1]}
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col" className={`${LABEL} ${quiet} border-b ${line} pb-3 font-medium`}>
-            Capability
-          </th>
-          {compare.columns.map((col) => (
+    <figure className="m-0 mt-8 max-w-[42rem] rounded-[20px] bg-white px-5 py-4 shadow-[0_8px_8px_rgba(0,0,0,0.06),0_24px_35px_rgba(0,0,0,0.08)] dt:mt-10 dt:px-8 dt:py-6">
+      <table className="w-full border-collapse text-left text-ink">
+        <caption className="sr-only">
+          {compare.columns[0]} compared with {compare.columns[1]}
+        </caption>
+        <thead>
+          <tr>
             <th
-              key={col}
               scope="col"
-              className={`${LABEL} ${quiet} w-[22%] border-b ${line} pb-3 text-center font-medium`}
+              className={`${LABEL} ${quiet} border-b ${line} pb-3 font-medium`}
             >
-              {col}
+              Capability
             </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {compare.rows.map((row) => {
-          const tell = row.label === compare.tell;
-          return (
-            <tr key={row.label}>
+            {compare.columns.map((col) => (
               <th
-                scope="row"
-                className={`${COPY} border-b ${line} py-3.5 pr-4 font-normal ${
-                  tell ? "" : dark ? "text-paper/65" : "text-ink/65"
-                }`}
+                key={col}
+                scope="col"
+                className={`${LABEL} ${quiet} w-[22%] border-b ${line} pb-3 text-center font-medium`}
               >
-                {row.label}
+                {col}
               </th>
-              {[row.a, row.b].map((on, i) => (
-                <td
-                  key={compare.columns[i]}
-                  className={`${COPY} border-b ${line} py-3.5 text-center ${
-                    on ? yes : quiet
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {compare.rows.map((row) => {
+            const tell = row.label === compare.tell;
+            return (
+              <tr key={row.label}>
+                <th
+                  scope="row"
+                  className={`${COPY} border-b ${line} py-3.5 pr-4 font-normal ${
+                    tell ? "" : "text-ink/65"
                   }`}
                 >
-                  <span aria-hidden="true">{on ? "\u2713" : "\u2014"}</span>
-                  <span className="sr-only">
-                    {on ? "yes" : "no"}
-                  </span>
-                </td>
-              ))}
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+                  {row.label}
+                </th>
+                {[row.a, row.b].map((on, i) => (
+                  <td
+                    key={compare.columns[i]}
+                    className={`${COPY} border-b ${line} py-3.5 text-center ${
+                      on ? yes : quiet
+                    }`}
+                  >
+                    <span aria-hidden="true">{on ? "\u2713" : "\u2014"}</span>
+                    <span className="sr-only">{on ? "yes" : "no"}</span>
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </figure>
   );
 }
 
@@ -999,7 +1004,7 @@ function Section({
             <div className={MEASURE_BAND}>{bandHead}</div>
             <div className="mt-[max(2.5rem,10vw)] dt:mt-12">
               {section.compare ? (
-                <Compare compare={section.compare} dark />
+                <Compare compare={section.compare} />
               ) : (
                 <Shot shot={section.shot!} dark />
               )}
