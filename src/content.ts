@@ -171,6 +171,9 @@ export type Section = {
   phones?: Phone[];
   /** Lettered problem / decision / why blocks, alternating left and right. */
   decisions?: Decision[];
+  /** On a phone, let the heading land before the mock instead of after it.
+   *  For a beat whose mock means nothing until you've been told what it is. */
+  headingFirst?: boolean;
   /** Keep the cards' reasoning folded away until the reader goes looking:
    *  the claims read as a list, and the evidence is a hover or a tap away. */
   reveal?: boolean;
@@ -593,7 +596,12 @@ export const CASE_STUDIES: CaseStudy[] = [
           "To mock up the prototype concepts we tested, since there was no time to build polished prototypes in Figma to the depth we needed.",
           "To synthesize the five sessions afterwards, clustering responses across transcripts to identify patterns quickly and effectively.",
         ],
-        layout: "text",
+        shot: {
+          src: "/ai-in-the-process.mp4",
+          label: "Synthesizing the sessions with AI",
+        },
+        headingFirst: true,
+        layout: "shot-right",
       },
       {
         id: "pivot-1",
@@ -667,6 +675,7 @@ export const CASE_STUDIES: CaseStudy[] = [
           ],
           chip: "catherine zeta-jones \u2192 Catherine Zeta-Jones",
         },
+        headingFirst: true,
         layout: "shot-left",
       },
       {

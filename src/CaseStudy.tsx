@@ -411,10 +411,9 @@ function Gallery({ gallery }: { gallery: GalleryType }) {
  *  goes looking for it.
  *
  *  Three ways in, because there are three kinds of reader: a pointer hovers,
- *  a keyboard tabs, a thumb taps. Only the tap latches — a touch screen has
- *  no hover to end, so a tapped card stays open until another takes its
- *  place. Hovering never disturbs what was tapped open; it comes back when
- *  the pointer leaves.
+ *  a keyboard tabs, a thumb taps. Nothing persists past the gesture that
+ *  opened it: a pointer leaving closes the card, and a second tap closes it
+ *  again. The section's resting state is every card shut.
  *
  *  The body is always in the DOM. This is a disclosure, not a lazy load:
  *  a screen reader, a search engine and the browser's own find all still
@@ -426,9 +425,7 @@ function RevealCards({
   cards: NonNullable<SectionType["cards"]>;
   cols: string;
 }) {
-  const [latched, setLatched] = useState<number | null>(null);
-  const [peek, setPeek] = useState<number | null>(null);
-  const shown = peek ?? latched;
+  const [shown, setShown] = useState<number | null>(null);
 
   return (
     // items-start, so opening one card doesn't stretch the three beside it.
@@ -442,15 +439,20 @@ function RevealCards({
             <button
               type="button"
               aria-expanded={open}
-              onClick={() => setLatched(latched === i ? null : i)}
+              onPointerDown={(e) => {
+                // A tap is the only way in on a touch screen, so it toggles.
+                // A mouse already opened the card on its way in — clicking
+                // it then would only shut what the reader just reached for.
+                if (e.pointerType !== "mouse") setShown(shown === i ? null : i);
+              }}
               onPointerEnter={(e) => {
-                if (e.pointerType === "mouse") setPeek(i);
+                if (e.pointerType === "mouse") setShown(i);
               }}
               onPointerLeave={(e) => {
-                if (e.pointerType === "mouse") setPeek(null);
+                if (e.pointerType === "mouse") setShown(null);
               }}
-              onFocus={() => setPeek(i)}
-              onBlur={() => setPeek(null)}
+              onFocus={() => setShown(i)}
+              onBlur={() => setShown(null)}
               className="w-full cursor-pointer rounded-xl bg-ink/[0.045] px-5 py-5 text-left transition-colors hover:bg-ink/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6d28d9] motion-reduce:transition-none"
             >
               {card.num && (
@@ -989,6 +991,20 @@ function Section({
       ))}
     </div>
   ) : null;
+  // Numbered off the band, the way the summary band counts its own list:
+  // here the run is a count of things, not a set of beats.
+  const numbered = section.list?.length ? (
+    <ol
+      className={`${COPY} ${fullWidth ? MEASURE_WIDE : MEASURE_TIGHT} mt-5 space-y-3 p-0 text-ink/70`}
+    >
+      {section.list.map((item, i) => (
+        <li key={item} className="flex gap-3">
+          <span className="shrink-0 text-ink/40">{i + 1}.</span>
+          {item}
+        </li>
+      ))}
+    </ol>
+  ) : null;
   const note = section.note ? (
     <p className={`${COPY} ${MEASURE} mt-6 text-ink/55 dt:mt-8`}>
       {section.note}
@@ -1138,18 +1154,7 @@ function Section({
         {heading}
         {body && <div className="mt-4">{body}</div>}
 
-        {/* Numbered off the band, the way the summary band counts its own
-            list: here the run is a count of things, not a set of beats. */}
-        {section.list && (
-          <ol className={`${COPY} ${MEASURE_WIDE} mt-5 space-y-3 text-ink/70`}>
-            {section.list.map((item, i) => (
-              <li key={item} className="flex gap-3">
-                <span className="shrink-0 text-ink/40">{i + 1}.</span>
-                {item}
-              </li>
-            ))}
-          </ol>
-        )}
+        {numbered}
 
         {emphasis}
         {note}
@@ -1327,6 +1332,46 @@ function Section({
 
   const shotLeft = section.layout === "shot-left";
 
+  // On a phone the mock normally leads, but a mock that means nothing until
+  // you've been told what it is should come after the heading. Three blocks
+  // stacked on a phone; on a wide screen the heading and the copy stack in
+  // one column while the mock spans both rows beside them.
+  if (section.headingFirst) {
+    return (
+      <section id={section.id} className={`${WRAP} ${pad} rise scroll-mt-20`}>
+        {/* auto then 1fr, with the text aligned to the top of its row: left
+            to share the rows evenly, the mock's height would push the copy
+            away from the heading it belongs under. */}
+        <div className="dt:grid dt:grid-cols-2 dt:grid-rows-[auto_1fr] dt:items-start dt:gap-x-14">
+          <div className="dt:col-start-1 dt:row-start-1">
+            {kicker}
+            {heading}
+          </div>
+
+          <div
+            className={`mt-6 min-w-0 dt:row-span-2 dt:row-start-1 dt:mt-0 dt:self-center ${
+              shotLeft ? "dt:col-start-1" : "dt:col-start-2"
+            }`}
+          >
+            {section.preview ? (
+              <PreviewTable preview={section.preview} />
+            ) : section.phones ? (
+              <Phones phones={section.phones} />
+            ) : (
+              section.shot && <Shot shot={section.shot} />
+            )}
+          </div>
+
+          <div className="mt-6 dt:col-start-1 dt:row-start-2 dt:mt-4">
+            {body}
+            {numbered}
+            {emphasis}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section id={section.id} className={`${WRAP} ${pad} rise scroll-mt-20`}>
       <div className="grid items-center gap-8 dt:grid-cols-2 dt:gap-14">
@@ -1346,6 +1391,7 @@ function Section({
           {kicker}
           {heading}
           <div className="mt-4">{body}</div>
+          {numbered}
           {emphasis}
         </div>
       </div>
