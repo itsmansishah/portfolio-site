@@ -275,11 +275,63 @@ export function SlashRule() {
   );
 }
 
+/** The bar gets out of the way once you've started reading, and comes back
+ *  when the pointer goes looking for it.
+ *
+ *  Only where there is a pointer to go looking: on a touch screen there is no
+ *  hover, so the bar stays where it is rather than becoming unreachable.
+ *
+ *  The pointer is read from mousemove rather than from a hover target over
+ *  the top of the page, so the space the bar leaves behind never swallows a
+ *  click meant for what is underneath it. */
+function useRetractingNav() {
+  const [retracted, setRetracted] = useState(false);
+
+  useEffect(() => {
+    if (!window.matchMedia("(hover: hover)").matches) return;
+
+    // Read out of the listeners rather than out of state: these fire far more
+    // often than the bar actually changes, and only the flips should re-render.
+    let past = window.scrollY > 80;
+    let near = false;
+    const apply = () => setRetracted(past && !near);
+
+    const onScroll = () => {
+      const now = window.scrollY > 80;
+      if (now === past) return;
+      past = now;
+      apply();
+    };
+
+    const onMove = (e: MouseEvent) => {
+      const now = e.clientY < 96;
+      if (now === near) return;
+      near = now;
+      apply();
+    };
+
+    apply();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("mousemove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("mousemove", onMove);
+    };
+  }, []);
+
+  return retracted;
+}
+
 export function Nav() {
   const path = usePath();
   const hash = useHash();
   const home = path === "/" || path === "";
   const view = home && hash === "#about" ? "about" : home ? "work" : null;
+
+  // Tabbing into the bar brings it back too: it is translated away, not
+  // removed, so a keyboard can still reach the links.
+  const [focused, setFocused] = useState(false);
+  const hidden = useRetractingNav() && !focused;
 
   // py-3 on the links (not the bar) gives each one a thumb-sized hit area.
   const seg = (active: boolean) =>
@@ -293,7 +345,17 @@ export function Nav() {
 
   return (
     <>
-      <nav className="sticky top-0 z-30 border-b border-ink/10 bg-paper/80 backdrop-blur-md">
+      <nav
+        onFocus={() => setFocused(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setFocused(false);
+          }
+        }}
+        className={`sticky top-0 z-30 border-b border-ink/10 bg-paper/80 backdrop-blur-md transition-transform duration-300 ease-out motion-reduce:transition-none ${
+          hidden ? "-translate-y-full" : "translate-y-0"
+        }`}
+      >
         <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-3 px-[var(--gutter)] py-2 dt:py-3">
           {/* The home page says the name in its own hero, so the bar doesn't
               repeat it there. Everywhere else it is the way back. */}
