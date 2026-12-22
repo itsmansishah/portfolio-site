@@ -452,29 +452,6 @@ export const CASE_STUDIES: CaseStudy[] = [
         },
         layout: "wide",
       },
-      {
-        id: "iterations",
-        kicker: "05 — Iterations",
-        title: "How the assistant got down to three steps.",
-        body: [
-          "Each pass fixed something the one before it got wrong.",
-        ],
-        // The frames and the lines under them are still to come: without a
-        // src each one holds its space as a labelled placeholder, so dropping
-        // the real exports in later moves nothing.
-        iterations: [
-          { num: "01", label: "ITERATION_01" },
-          { num: "02", label: "ITERATION_02" },
-          { num: "03", label: "ITERATION_03" },
-          { num: "04", label: "ITERATION_04" },
-          {
-            num: "05 — Final",
-            label: "FINAL",
-            caption: "Describe, review, deploy.",
-            final: true,
-          },
-        ],
-      },
     ],
     outcome: {
       figure: "60% increase",
