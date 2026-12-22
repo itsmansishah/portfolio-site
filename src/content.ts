@@ -581,7 +581,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       {
         id: "ai",
         kicker: "03 \u2014 AI in the process",
-        title: "AI got the study moving. The calls stayed mine.",
+        title: "AI + humans in the loop",
         body: [
           "We didn't have time for a full research cycle, so I used AI in two places.",
         ],
