@@ -843,75 +843,92 @@ function Section({
 
   // The dark band: a beat set apart from the paper, full bleed.
   if (section.layout === "band") {
-    const bandExhibit = !section.phones && !!section.shot;
-    return (
-      <section
-        id={section.id}
-        className="scroll-mt-20 bg-[linear-gradient(180deg,#23333f_0%,#151e25_45%,#06080b_100%)] py-[max(3rem,12vw)] text-paper dt:py-24"
-      >
-        <div
-          className={`${WRAP} ${
-            // A dense landscape exhibit — a chart — is worth nothing at half
-            // the page: it stacks under the copy and runs the full measure.
-            // Phones are narrow enough to sit beside it.
-            bandExhibit
-              ? ""
-              : "grid items-center gap-[max(2.5rem,10vw)] dt:grid-cols-2 dt:gap-14"
-          }`}
-        >
-          <div className={bandExhibit ? MEASURE_BAND : ""}>
-            {section.kicker && (
-              <p className={`${LABEL} text-spark`}>{section.kicker}</p>
-            )}
-            <h2 className={`${HEADING} mt-4`}>{section.title}</h2>
+    // A dense landscape exhibit — a chart — is worth nothing at half the page,
+    // so it runs the full width. Phones are narrow enough to sit beside the
+    // copy, which is the shape every other band on the site uses.
+    const exhibit = !section.phones && !!section.shot;
 
-            {section.body?.map((para) => (
-              <p
-                key={para.slice(0, 24)}
-                className={`${COPY} ${MEASURE_TIGHT} mt-4 text-paper/65`}
-              >
-                {para}
-              </p>
+    const bandHead = (
+      <>
+        {section.kicker && (
+          <p className={`${LABEL} text-spark`}>{section.kicker}</p>
+        )}
+        <h2 className={`${HEADING} mt-4`}>{section.title}</h2>
+      </>
+    );
+
+    const bandBody = (
+      <>
+        {section.body?.map((para) => (
+          <p
+            key={para.slice(0, 24)}
+            className={`${COPY} ${MEASURE_TIGHT} mt-4 text-paper/65`}
+          >
+            {para}
+          </p>
+        ))}
+
+        {section.list && (
+          <ul className={`${COPY} mt-5 space-y-2 text-paper`}>
+            {section.list.map((item) => (
+              <li key={item} className="flex gap-3">
+                <span
+                  aria-hidden="true"
+                  className="mt-[0.6em] size-[5px] shrink-0 rounded-full bg-spark"
+                />
+                {item}
+              </li>
             ))}
+          </ul>
+        )}
 
-            {section.list && (
-              <ul className={`${COPY} mt-5 space-y-2 text-paper`}>
-                {section.list.map((item) => (
-                  <li key={item} className="flex gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="mt-[0.6em] size-[5px] shrink-0 rounded-full bg-spark"
-                    />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            )}
+        {section.cta && (
+          // Same off-site handling as the light sections’ button.
+          <a
+            href={section.cta.url}
+            {...(ctaExternal
+              ? { target: "_blank", rel: "noopener noreferrer" }
+              : {})}
+            className={`${LABEL} mt-[max(1.75rem,7vw)] inline-flex items-center gap-2 rounded-full bg-paper px-[max(1.5rem,6vw)] py-[max(0.85rem,3.4vw)] text-ink transition hover:opacity-80 dt:mt-8 dt:px-7 dt:py-4`}
+          >
+            {section.cta.label}{" "}
+            <span aria-hidden="true">{ctaExternal ? "↗" : "→"}</span>
+          </a>
+        )}
+      </>
+    );
 
-            {section.cta && (
-              // Same off-site handling as the light sections' button.
-              <a
-                href={section.cta.url}
-                {...(ctaExternal
-                  ? { target: "_blank", rel: "noopener noreferrer" }
-                  : {})}
-                className={`${LABEL} mt-[max(1.75rem,7vw)] inline-flex items-center gap-2 rounded-full bg-paper px-[max(1.5rem,6vw)] py-[max(0.85rem,3.4vw)] text-ink transition hover:opacity-80 dt:mt-8 dt:px-7 dt:py-4`}
-              >
-                {section.cta.label}{" "}
-                <span aria-hidden="true">{ctaExternal ? "\u2197" : "\u2192"}</span>
-              </a>
-            )}
+    const band =
+      "scroll-mt-20 bg-[linear-gradient(180deg,#23333f_0%,#151e25_45%,#06080b_100%)] py-[max(3rem,12vw)] text-paper dt:py-24";
+
+    // Headline states the conflict, the chart shows how it was settled, the
+    // copy under them explains how we got there.
+    if (exhibit) {
+      return (
+        <section id={section.id} className={band}>
+          <div className={WRAP}>
+            <div className={MEASURE_BAND}>{bandHead}</div>
+            <div className="mt-[max(2.5rem,10vw)] dt:mt-12">
+              <Shot shot={section.shot!} dark />
+            </div>
+            <div className={`${MEASURE_BAND} mt-[max(2.5rem,10vw)] dt:mt-14`}>
+              {bandBody}
+            </div>
           </div>
+        </section>
+      );
+    }
 
-          {section.phones ? (
-            <Phones phones={section.phones} dark />
-          ) : (
-            bandExhibit && (
-              <div className="mt-[max(2.5rem,10vw)] min-w-0 dt:mt-14">
-                <Shot shot={section.shot!} dark />
-              </div>
-            )
-          )}
+    return (
+      <section id={section.id} className={band}>
+        <div
+          className={`${WRAP} grid items-center gap-[max(2.5rem,10vw)] dt:grid-cols-2 dt:gap-14`}
+        >
+          <div>
+            {bandHead}
+            {bandBody}
+          </div>
+          {section.phones && <Phones phones={section.phones} dark />}
         </div>
       </section>
     );

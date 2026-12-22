@@ -406,8 +406,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         title:
           "Engineering could build configuration for five tasks. We had more than eighty.",
         body: [
-          "Placing the nodes was never the hard part. Configuration was — the assistant actually filling each task in, mapping the fields, choosing the values, handling the authentication. That turned out to be a per-task build, and the platform has more than eighty tasks.",
-          "Partway through this, the PM on the project changed. Then the estimate came back: launch with configuration for five tasks.",
+          "The estimate came back: launch with configuration for five tasks.",
           "I pushed back hard. Five tasks means someone describes what they want, watches a workflow appear, and still has to do a ton of manual work.",
           "What settled it was data. I worked with our data analytics team to pull Amplitude usage across real workflows, and the answer was lopsided. Engineering's five tasks would have covered about half of real usage. Twenty covered 91.4%. The extra fifteen bought nearly forty points of coverage. So the ask stopped being \u201cbuild all eighty\u201d and became \u201cbuild these twenty\u201d, and the tasks people reach for first worked properly on day one.",
         ],
@@ -425,6 +424,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         title: "Type the sentence you'd say out loud.",
         body: [
           "Instead of assembling triggers and logic click by click, you type what you want to happen. \u201cNotify account managers in Slack and create a Zendesk ticket if CSAT is under 6.\u201d",
+          "A guided wizard was an alternative, but it also opens by asking which trigger you want, which is the question people froze on.",
         ],
         shot: { src: "/mock-request-card.png", label: "REQUEST_CARD.PNG" },
         layout: "shot-right",
