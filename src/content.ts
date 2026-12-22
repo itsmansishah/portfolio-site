@@ -40,6 +40,8 @@ export type FactCard = {
 export type Shot = {
   src?: string;
   label: string;
+  /** A line under the mock, saying what it is or where it came from. */
+  caption?: string;
   /** How the mock is dressed: "card" is the glowing gradient card from the
    *  design (CSS, because Figma bakes a page-coloured background into its
    *  exports); "outline" is the quiet grey rule the home page mocks use. */
@@ -125,6 +127,21 @@ export type Progression = {
 /** A colour in a project's palette. */
 export type Swatch = { name: string; hex: string };
 
+/** One pass at a screen, in the run of iterations: a small frame with a line
+ *  on what that pass got wrong. The last one is the design that shipped. */
+export type Iteration = {
+  /** The label above the frame — "01", or "05 — Final". */
+  num: string;
+  src?: string;
+  /** Shown in the placeholder frame, and used as the alt text. */
+  label: string;
+  /** What this pass got wrong. The point of the row; a frame without one is
+   *  just a thumbnail. */
+  caption?: string;
+  /** Picks the step out as the one that shipped. */
+  final?: boolean;
+};
+
 /** A story beat. It carries a mock, a panel, a preview table or a set of
  *  numbered cards — whichever the section needs. */
 export type Section = {
@@ -147,16 +164,24 @@ export type Section = {
   progression?: Progression;
   /** Labelled rows of alternative directions for the same screen. */
   galleries?: Gallery[];
+  /** The run of passes it took to get to the shipped design. */
+  iterations?: Iteration[];
   /** Bulleted beats — only on the dark band. */
   list?: string[];
   /** A single call to action — only on the dark band. */
   cta?: { label: string; url: string };
   /** A closing line under the section, set quiet. */
   note?: string;
+  /** A closing line under the body, set in full ink — the opposite of `note`.
+   *  For the one sentence in a section that should land hardest, usually a
+   *  number. */
+  emphasis?: string;
   /** An anchor target, so a link elsewhere on the page can reach it. */
   id?: string;
-  /** "band" sets the section on the dark gradient, full bleed. */
-  layout?: "shot-right" | "shot-left" | "wide" | "band";
+  /** "band" sets the section on the dark gradient, full bleed. "text" is a
+   *  beat with no mock at all, run as a single column rather than left half
+   *  empty. */
+  layout?: "shot-right" | "shot-left" | "wide" | "band" | "text";
 };
 
 /** The dark band of where a project stands, as a dated run of steps. */
@@ -336,32 +361,118 @@ export const CASE_STUDIES: CaseStudy[] = [
     },
     sections: [
       {
-        title: "Just describe your goal.",
+        id: "problem",
+        kicker: "01 — The problem",
+        title:
+          "Friction in the builder had become a retention risk, not just a usability one.",
         body: [
-          "Instead of manually assembling triggers and logic click-by-click, users simply type what they want to automate in plain English.",
+          "Workflow builders didn't know where to start, or what they were missing, in a dense technical builder. Competitors were already racing to ship AI-assisted automation, so everyone who gave up halfway now had somewhere else to go.",
+          "Everything we'd shipped before this was a better canvas: cleaner nodes, friendlier labels, more templates. None of it moved the number, because the barrier was never the canvas. It was being asked to express an intention as a graph.",
+        ],
+        emphasis:
+          "In the year before we started, more than 60% of workflow builds were abandoned before the first save.",
+        layout: "text",
+      },
+      {
+        id: "research",
+        kicker: "02 — What we found",
+        title:
+          "People want an assistant. They do not want it building something before they'd said yes.",
+        body: [
+          "Nobody in our sessions objected to an AI assisting in building their workflow. What they objected to was it starting without them. Trust was something they expected to earn their way into over a few runs, not something they would hand over on the first one.",
+        ],
+        cards: [
+          {
+            num: "Finding 01",
+            title:
+              "Nobody could tell which part of their sentence was the trigger.",
+            body: "People described the automation they wanted in one complete sentence, then stalled at the trigger menu. They knew the logic; they didn't know the specific terminology.",
+          },
+          {
+            num: "Finding 02",
+            title: "Nobody would let it build unseen.",
+            body: "So the assistant states the trigger, conditions and tasks back, and waits for a yes before it writes anything.",
+          },
+          {
+            num: "Finding 03",
+            title: "They wanted to see the process.",
+            body: "A stepped-out plan says what the assistant will do, not how it decided. People wanted to see which of their own words became which field, and why it picked that trigger over another.",
+          },
+        ],
+      },
+      {
+        id: "pivot",
+        kicker: "03 — The pivot",
+        title:
+          "Engineering could build configuration for five tasks. We had more than eighty.",
+        body: [
+          "Placing the nodes was never the hard part. Configuration was — the assistant actually filling each task in, mapping the fields, choosing the values, handling the authentication. That turned out to be a per-task build, and the platform has more than eighty tasks.",
+          "Partway through this, the PM on the project changed. Then the estimate came back: launch with configuration for five tasks.",
+          "I pushed back hard. Five tasks means someone describes what they want, watches a workflow appear, and still has to do a ton of manual work.",
+          "What settled it was data. I worked with our data analytics team to pull Amplitude usage across real workflows, and the answer was lopsided. Engineering's five tasks would have covered about half of real usage. Twenty covered 91.4%. The extra fifteen bought nearly forty points of coverage. So the ask stopped being \u201cbuild all eighty\u201d and became \u201cbuild these twenty\u201d, and the tasks people reach for first worked properly on day one.",
+        ],
+        shot: {
+          src: "/top20-tasks.png",
+          label: "TOP_20_TASKS.PNG",
+          caption:
+            "Amplitude, last 30 days. Execution counts removed and the tail of the task list blurred.",
+        },
+        layout: "band",
+      },
+      {
+        id: "describe",
+        kicker: "04 — Solution 01 · Describe",
+        title: "Type the sentence you'd say out loud.",
+        body: [
+          "Instead of assembling triggers and logic click by click, you type what you want to happen. \u201cNotify account managers in Slack and create a Zendesk ticket if CSAT is under 6.\u201d",
         ],
         shot: { src: "/mock-request-card.png", label: "REQUEST_CARD.PNG" },
         layout: "shot-right",
       },
       {
-        title: "Review before you build.",
+        kicker: "04 — Solution 02 · Review",
+        title: "A black box creates anxiety, so we showed our work.",
         body: [
-          "A black-box AI creates anxiety.",
-          "Before generating the automation, the Qualtrics Assist engine provides a clear, stepped-out summary of your request to ensure honest error handling and accurate task configuration so there is zero guesswork and absolute control.",
+          "Before anything is built, Qualtrics Assist states back what it understood, stepped out. You confirm it or correct it. No guesswork, and you keep control of a system that is about to act on your customers.",
+          "This step came out of research rather than instinct. People told us plainly that they would use an assistant — just not one that started building before they had confirmed it.",
         ],
         shot: { src: "/mock-assist-outline.png", label: "ASSIST_OUTLINE.PNG" },
         layout: "shot-left",
       },
       {
-        title: "Instant deployment.",
+        kicker: "04 — Solution 03 · Deploy",
+        title: "You never start from a blank canvas.",
         body: [
-          "What used to take twenty minutes of manual configuration is now an instant visual workflow. D2D constructs the entire foundational skeleton, so users never have to stare at a blank canvas again.",
+          "D2D lays down the whole foundational skeleton — trigger, conditions, tasks — and a power user can still take it apart and do it by hand.",
         ],
         shot: {
           src: "/mock-workflow-canvas.png",
           label: "WORKFLOW_CANVAS.PNG",
         },
         layout: "wide",
+      },
+      {
+        id: "iterations",
+        kicker: "05 — Iterations",
+        title: "How the assistant got down to three steps.",
+        body: [
+          "Each pass fixed something the one before it got wrong.",
+        ],
+        // The frames and the lines under them are still to come: without a
+        // src each one holds its space as a labelled placeholder, so dropping
+        // the real exports in later moves nothing.
+        iterations: [
+          { num: "01", label: "ITERATION_01" },
+          { num: "02", label: "ITERATION_02" },
+          { num: "03", label: "ITERATION_03" },
+          { num: "04", label: "ITERATION_04" },
+          {
+            num: "05 — Final",
+            label: "FINAL",
+            caption: "Describe, review, deploy.",
+            final: true,
+          },
+        ],
       },
     ],
     outcome: {

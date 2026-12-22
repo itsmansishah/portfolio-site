@@ -12,6 +12,7 @@ import {
   type Decision as DecisionType,
   type FactCard,
   type Gallery as GalleryType,
+  type Iteration as IterationType,
   type Phone as PhoneType,
   type Panel as PanelType,
   type Preview as PreviewType,
@@ -36,6 +37,9 @@ const MEASURE_TIGHT = "max-w-[50ch]"; // the narrative copy
 // A fixed measure, so a heading and the paragraph under it break at the same
 // width: `ch` would scale with each one's own type size and pull them apart.
 const MEASURE_WIDE = "max-w-[34.2rem]";
+// Wider again: a band whose exhibit runs full width still wants its copy to
+// stop short of the page edge.
+const MEASURE_BAND = "max-w-[44rem]";
 // One step under HEADING, for the h3s inside a section.
 const SUBHEADING =
   "font-sans text-[calc(var(--text-body)*1.6)] font-semibold leading-[1.2] tracking-[-0.01em]";
@@ -59,6 +63,24 @@ function Shot({
 }) {
   const [failed, setFailed] = useState(false);
 
+  // A caption turns the mock into a figure. Nothing else sets one, so shots
+  // without a caption come out exactly as they did before.
+  const wrap = (content: React.ReactNode) =>
+    shot.caption ? (
+      <figure className="m-0">
+        {content}
+        <figcaption
+          className={`${COPY} mt-3 text-[calc(var(--text-body)*0.92)] ${
+            dark ? "text-paper/55" : "text-ink/55"
+          }`}
+        >
+          {shot.caption}
+        </figcaption>
+      </figure>
+    ) : (
+      content
+    );
+
   if (shot.src && !failed) {
     const img = (
       <img
@@ -76,7 +98,7 @@ function Shot({
     if (shot.frame === "card") {
       // The gradient edge and glow live in CSS so the mock can sit straight on
       // the dark band, the way the design has it.
-      return (
+      return wrap(
         <div>
           <div className="rounded-[18px] bg-[linear-gradient(135deg,#34d399,#38bdf8,#6d28d9)] p-[2px] shadow-[0_0_90px_-12px_rgba(96,165,250,0.65)]">
             <div className="rounded-[16px] bg-white px-5 py-4 dt:px-7 dt:py-6">
@@ -86,14 +108,14 @@ function Shot({
           {/* Built here rather than exported: Figma bakes the page colour in
               behind it, which shows as a pale square on the dark band. */}
           {shot.fab && <AssistButton />}
-        </div>
+        </div>,
       );
     }
 
-    return img;
+    return wrap(img);
   }
 
-  return (
+  return wrap(
     <div
       className={`flex ${ratio} w-full items-center justify-center rounded-xl border ${
         dark ? "border-paper/15 bg-paper/5" : "border-ink/15 bg-ink/[0.04]"
@@ -102,7 +124,7 @@ function Shot({
       <span className={`${LABEL} ${dark ? "text-paper/40" : "text-ink/35"}`}>
         [ {shot.label} ]
       </span>
-    </div>
+    </div>,
   );
 }
 
@@ -368,6 +390,38 @@ function Gallery({ gallery }: { gallery: GalleryType }) {
         </figure>
       ))}
     </div>
+  );
+}
+
+/** The run of passes at a screen. Small frames in a row, each with the thing
+ *  that pass got wrong under it, and the one that shipped picked out in ink.
+ *  Two across on a phone, since five would be thumbnails. */
+function Iterations({ iterations }: { iterations: IterationType[] }) {
+  return (
+    <ol className="mt-8 grid list-none grid-cols-2 gap-5 p-0 dt:mt-11 dt:grid-cols-5 dt:gap-5">
+      {iterations.map((step) => (
+        <li key={step.num}>
+          <p className={`${LABEL} ${step.final ? "text-ink" : "text-ink/45"}`}>
+            {step.num}
+          </p>
+          <div className="mt-3">
+            <Shot
+              shot={{ src: step.src, label: step.label }}
+              ratio="aspect-[3/4]"
+            />
+          </div>
+          {step.caption && (
+            <p
+              className={`${COPY} mt-3 text-[calc(var(--text-body)*0.92)] ${
+                step.final ? "text-ink" : "text-ink/60"
+              }`}
+            >
+              {step.caption}
+            </p>
+          )}
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -734,6 +788,8 @@ function Section({
   // two-column beats need the tighter one.
   const fullWidth = !!(
     wide ||
+    section.layout === "text" ||
+    section.iterations?.length ||
     section.cards?.length ||
     section.palette ||
     section.progression ||
@@ -764,6 +820,14 @@ function Section({
       {section.note}
     </p>
   ) : null;
+  // The line that should land hardest — full ink, against the body's 70%.
+  const emphasis = section.emphasis ? (
+    <p
+      className={`${COPY} ${fullWidth ? MEASURE_WIDE : MEASURE_TIGHT} mt-5 text-ink`}
+    >
+      {section.emphasis}
+    </p>
+  ) : null;
   // An off-site link opens in its own tab and says so with the arrow.
   const ctaExternal = /^https?:/.test(section.cta?.url ?? "");
   const cta = section.cta ? (
@@ -779,15 +843,23 @@ function Section({
 
   // The dark band: a beat set apart from the paper, full bleed.
   if (section.layout === "band") {
+    const bandExhibit = !section.phones && !!section.shot;
     return (
       <section
         id={section.id}
         className="scroll-mt-20 bg-[linear-gradient(180deg,#23333f_0%,#151e25_45%,#06080b_100%)] py-[max(3rem,12vw)] text-paper dt:py-24"
       >
         <div
-          className={`${WRAP} grid items-center gap-[max(2.5rem,10vw)] dt:grid-cols-2 dt:gap-14`}
+          className={`${WRAP} ${
+            // A dense landscape exhibit — a chart — is worth nothing at half
+            // the page: it stacks under the copy and runs the full measure.
+            // Phones are narrow enough to sit beside it.
+            bandExhibit
+              ? ""
+              : "grid items-center gap-[max(2.5rem,10vw)] dt:grid-cols-2 dt:gap-14"
+          }`}
         >
-          <div>
+          <div className={bandExhibit ? MEASURE_BAND : ""}>
             {section.kicker && (
               <p className={`${LABEL} text-spark`}>{section.kicker}</p>
             )}
@@ -831,8 +903,44 @@ function Section({
             )}
           </div>
 
-          {section.phones && <Phones phones={section.phones} dark />}
+          {section.phones ? (
+            <Phones phones={section.phones} dark />
+          ) : (
+            bandExhibit && (
+              <div className="mt-[max(2.5rem,10vw)] min-w-0 dt:mt-14">
+                <Shot shot={section.shot!} dark />
+              </div>
+            )
+          )}
         </div>
+      </section>
+    );
+  }
+
+  // A beat that is only words. Run as one column, so the copy doesn't sit in
+  // the right half of a grid with an empty left half.
+  if (section.layout === "text") {
+    return (
+      <section id={section.id} className={`${WRAP} ${pad} rise scroll-mt-20`}>
+        {kicker}
+        {heading}
+        {body && <div className="mt-4">{body}</div>}
+        {emphasis}
+        {note}
+      </section>
+    );
+  }
+
+  // The run of passes at a screen.
+  if (section.iterations?.length) {
+    return (
+      <section id={section.id} className={`${WRAP} ${pad} rise scroll-mt-20`}>
+        {kicker}
+        {heading}
+        {body && <div className="mt-4">{body}</div>}
+        <Iterations iterations={section.iterations} />
+        {emphasis}
+        {note}
       </section>
     );
   }
@@ -840,7 +948,7 @@ function Section({
   // Lettered decisions, alternating down the page.
   if (section.decisions?.length) {
     return (
-      <section className={`${WRAP} ${pad} rise`}>
+      <section id={section.id} className={`${WRAP} ${pad} rise scroll-mt-20`}>
         {kicker}
         {heading}
         {body && <div className="mt-4">{body}</div>}
@@ -860,7 +968,7 @@ function Section({
   // One screen, explored three ways, a row per screen.
   if (section.galleries?.length) {
     return (
-      <section className={`${WRAP} ${pad} rise`}>
+      <section id={section.id} className={`${WRAP} ${pad} rise scroll-mt-20`}>
         {kicker}
         {heading}
         {body && <div className="mt-4">{body}</div>}
@@ -876,7 +984,7 @@ function Section({
   // The abstract-to-concrete run.
   if (section.progression) {
     return (
-      <section className={`${WRAP} ${pad} rise`}>
+      <section id={section.id} className={`${WRAP} ${pad} rise scroll-mt-20`}>
         {kicker}
         {heading}
         {body && <div className="mt-4">{body}</div>}
@@ -893,7 +1001,7 @@ function Section({
     const cols = CARD_COLS[count] ?? "dt:grid-cols-4";
 
     return (
-      <section className={`${WRAP} ${pad} rise`}>
+      <section id={section.id} className={`${WRAP} ${pad} rise scroll-mt-20`}>
         {kicker}
         {heading}
         {body && <div className="mt-4">{body}</div>}
@@ -923,6 +1031,7 @@ function Section({
 
         {section.palette && <Palette palette={section.palette} />}
 
+        {emphasis}
         {cta}
         {note}
       </section>
@@ -932,7 +1041,7 @@ function Section({
   // A centred heading over the entry-point panel.
   if (section.panel) {
     return (
-      <section className={`${WRAP} ${pad} rise`}>
+      <section id={section.id} className={`${WRAP} ${pad} rise scroll-mt-20`}>
         {kicker}
         {heading}
         {section.subtitle && (
@@ -949,7 +1058,10 @@ function Section({
     // Phone: heading, mock, then the copy — the picture carries the point and
     // the paragraph reads as its caption. Desktop keeps copy above the mock.
     return (
-      <section className={`${WRAP} ${pad} rise flex flex-col text-center`}>
+      <section
+        id={section.id}
+        className={`${WRAP} ${pad} rise scroll-mt-20 flex flex-col text-center`}
+      >
         <div className={`mx-auto ${MEASURE}`}>
           {kicker}
           {heading}
@@ -973,7 +1085,7 @@ function Section({
   const shotLeft = section.layout === "shot-left";
 
   return (
-    <section className={`${WRAP} ${pad} rise`}>
+    <section id={section.id} className={`${WRAP} ${pad} rise scroll-mt-20`}>
       <div className="grid items-center gap-8 dt:grid-cols-2 dt:gap-14">
         {/* The mock leads on a phone either way — a picture reads faster than
             a heading when the column is this narrow. min-w-0 keeps a grid item
@@ -991,6 +1103,7 @@ function Section({
           {kicker}
           {heading}
           <div className="mt-4">{body}</div>
+          {emphasis}
         </div>
       </div>
     </section>
