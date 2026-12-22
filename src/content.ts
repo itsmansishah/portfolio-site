@@ -171,6 +171,9 @@ export type Section = {
   phones?: Phone[];
   /** Lettered problem / decision / why blocks, alternating left and right. */
   decisions?: Decision[];
+  /** Keep the cards' reasoning folded away until the reader goes looking:
+   *  the claims read as a list, and the evidence is a hover or a tap away. */
+  reveal?: boolean;
   /** A capability matrix, where the argument is what one side can't do. */
   compare?: Compare;
   /** A swatch row above whatever else the section carries. */
@@ -552,6 +555,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         id: "research",
         kicker: "02 \u2014 Research",
         title: "We tested the plan before it shipped.",
+        reveal: true,
         body: [
           "In December 2025, before either task was redesigned, we ran a prototype study of an AI-assisted transformation concept. Five participants, spanning our internal delivery team and customer users. I led the research, with Leah Zhu-Ireland's support.",
         ],

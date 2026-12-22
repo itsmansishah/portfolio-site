@@ -407,6 +407,97 @@ function Gallery({ gallery }: { gallery: GalleryType }) {
   );
 }
 
+/** Claims up front, the reasoning behind each folded away until the reader
+ *  goes looking for it.
+ *
+ *  Three ways in, because there are three kinds of reader: a pointer hovers,
+ *  a keyboard tabs, a thumb taps. Only the tap latches — a touch screen has
+ *  no hover to end, so a tapped card stays open until another takes its
+ *  place. Hovering never disturbs what was tapped open; it comes back when
+ *  the pointer leaves.
+ *
+ *  The body is always in the DOM. This is a disclosure, not a lazy load:
+ *  a screen reader, a search engine and the browser's own find all still
+ *  reach the text while it's folded. */
+function RevealCards({
+  cards,
+  cols,
+}: {
+  cards: NonNullable<SectionType["cards"]>;
+  cols: string;
+}) {
+  const [latched, setLatched] = useState<number | null>(null);
+  const [peek, setPeek] = useState<number | null>(null);
+  const shown = peek ?? latched;
+
+  return (
+    // items-start, so opening one card doesn't stretch the three beside it.
+    <ul
+      className={`mt-6 grid list-none items-start gap-3 p-0 dt:mt-8 ${cols} dt:gap-4`}
+    >
+      {cards.map((card, i) => {
+        const open = shown === i;
+        return (
+          <li key={card.title}>
+            <button
+              type="button"
+              aria-expanded={open}
+              onClick={() => setLatched(latched === i ? null : i)}
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") setPeek(i);
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType === "mouse") setPeek(null);
+              }}
+              onFocus={() => setPeek(i)}
+              onBlur={() => setPeek(null)}
+              className="w-full cursor-pointer rounded-xl bg-ink/[0.045] px-5 py-5 text-left transition-colors hover:bg-ink/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6d28d9] motion-reduce:transition-none"
+            >
+              {card.num && (
+                <p className={`${LABEL} text-[#6d28d9]`}>{card.num}</p>
+              )}
+
+              <span className="flex items-start justify-between gap-3">
+                <span
+                  className={`font-serif text-[calc(var(--text-body)*1.45)] leading-snug tracking-[-0.01em] ${
+                    card.num ? "mt-3" : ""
+                  }`}
+                >
+                  {card.title}
+                </span>
+
+                {/* The one hint that there's more here. */}
+                <span
+                  aria-hidden="true"
+                  className={`mt-3 shrink-0 text-ink/35 transition-transform duration-300 ease-out motion-reduce:transition-none ${
+                    open ? "rotate-45" : ""
+                  }`}
+                >
+                  +
+                </span>
+              </span>
+
+              {/* 0fr to 1fr animates to the content's own height, so nothing
+                  has to guess at a max-height that will one day be wrong. */}
+              <span
+                className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${
+                  open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                }`}
+              >
+                <span className="overflow-hidden">
+                  <span className={`${COPY} mt-3 block text-ink/60`}>
+                    {card.body}
+                  </span>
+                </span>
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /** Two things and what each can do. Built as a real table because that is
  *  what it is, and because the row where the lower tier wins only reads as
  *  absurd when you can run your eye down the column and see the gap. */
@@ -1154,7 +1245,11 @@ function Section({
         {heading}
         {body && <div className="mt-4">{body}</div>}
 
-        {section.cards?.length ? (
+        {section.cards?.length && section.reveal ? (
+          <RevealCards cards={section.cards} cols={cols} />
+        ) : null}
+
+        {section.cards?.length && !section.reveal ? (
           <div className={`mt-6 grid gap-3 dt:mt-8 ${cols} dt:gap-4`}>
             {section.cards.map((card) => (
               <div
