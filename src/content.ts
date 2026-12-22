@@ -42,6 +42,10 @@ export type Shot = {
   label: string;
   /** A line under the mock, saying what it is or where it came from. */
   caption?: string;
+  /** On the dark band: run the mock the full width, under the heading,
+   *  instead of beside the copy. For a dense exhibit — a chart — that is
+   *  worth nothing at half the page. */
+  wide?: boolean;
   /** How the mock is dressed: "card" is the glowing gradient card from the
    *  design (CSS, because Figma bakes a page-coloured background into its
    *  exports); "outline" is the quiet grey rule the home page mocks use. */
@@ -350,15 +354,8 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       { label: "Team", items: ["Product Manager", "Engineers", "UX Research"] },
     ],
-    summary: {
-      body: "We transformed Qualtrics Workflows from an intimidating, manual builder into an intuitive AI collaborator and made powerful enterprise tools accessible to everyone by turning natural language into working automation.",
-      shot: {
-        src: "/mock-prompt-bar.png",
-        label: "PROMPT_BAR.PNG",
-        frame: "card",
-        fab: true,
-      },
-    },
+    // No `summary` band: the problem section takes that slot on the dark
+    // gradient, with the prompt bar beside it.
     sections: [
       {
         id: "problem",
@@ -367,11 +364,16 @@ export const CASE_STUDIES: CaseStudy[] = [
           "Friction in the builder had become a retention risk, not just a usability one.",
         body: [
           "Workflow builders didn't know where to start, or what they were missing, in a dense technical builder. Competitors were already racing to ship AI-assisted automation, so everyone who gave up halfway now had somewhere else to go.",
-          "Everything we'd shipped before this was a better canvas: cleaner nodes, friendlier labels, more templates. None of it moved the number, because the barrier was never the canvas. It was being asked to express an intention as a graph.",
         ],
         emphasis:
           "In the year before we started, more than 60% of workflow builds were abandoned before the first save.",
-        layout: "text",
+        shot: {
+          src: "/mock-prompt-bar.png",
+          label: "PROMPT_BAR.PNG",
+          frame: "card",
+          fab: true,
+        },
+        layout: "band",
       },
       {
         id: "research",
@@ -413,6 +415,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         shot: {
           src: "/top20-tasks.png",
           label: "TOP_20_TASKS.PNG",
+          wide: true,
           caption:
             "Amplitude, last 30 days. Execution counts removed and the tail of the task list blurred.",
         },

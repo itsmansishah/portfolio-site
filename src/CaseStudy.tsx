@@ -844,9 +844,9 @@ function Section({
   // The dark band: a beat set apart from the paper, full bleed.
   if (section.layout === "band") {
     // A dense landscape exhibit — a chart — is worth nothing at half the page,
-    // so it runs the full width. Phones are narrow enough to sit beside the
-    // copy, which is the shape every other band on the site uses.
-    const exhibit = !section.phones && !!section.shot;
+    // so it asks for the full width and the copy runs underneath it. Every
+    // other band keeps its mock beside the copy.
+    const exhibit = !section.phones && !!section.shot?.wide;
 
     const bandHead = (
       <>
@@ -862,11 +862,19 @@ function Section({
         {section.body?.map((para) => (
           <p
             key={para.slice(0, 24)}
-            className={`${COPY} ${MEASURE_TIGHT} mt-4 text-paper/65`}
+            className={`${COPY} ${exhibit ? "" : MEASURE_TIGHT} mt-4 text-paper/65`}
           >
             {para}
           </p>
         ))}
+
+        {section.emphasis && (
+          <p
+            className={`${COPY} ${exhibit ? "" : MEASURE_TIGHT} mt-5 text-paper`}
+          >
+            {section.emphasis}
+          </p>
+        )}
 
         {section.list && (
           <ul className={`${COPY} mt-5 space-y-2 text-paper`}>
@@ -898,8 +906,10 @@ function Section({
       </>
     );
 
-    const band =
-      "scroll-mt-20 bg-[linear-gradient(180deg,#23333f_0%,#151e25_45%,#06080b_100%)] py-[max(3rem,12vw)] text-paper dt:py-24";
+    const band = `scroll-mt-20 bg-[linear-gradient(180deg,#23333f_0%,#151e25_45%,#06080b_100%)] py-[max(3rem,12vw)] text-paper dt:py-24 ${
+      // Leading the page, it needs the air the fact cards used to get.
+      lead ? "mt-[max(3rem,10vw)] dt:mt-20" : ""
+    }`;
 
     // Headline states the conflict, the chart shows how it was settled, the
     // copy under them explains how we got there.
@@ -911,9 +921,7 @@ function Section({
             <div className="mt-[max(2.5rem,10vw)] dt:mt-12">
               <Shot shot={section.shot!} dark />
             </div>
-            <div className={`${MEASURE_BAND} mt-[max(2.5rem,10vw)] dt:mt-14`}>
-              {bandBody}
-            </div>
+            <div className="mt-[max(2.5rem,10vw)] dt:mt-14">{bandBody}</div>
           </div>
         </section>
       );
@@ -928,7 +936,15 @@ function Section({
             {bandHead}
             {bandBody}
           </div>
-          {section.phones && <Phones phones={section.phones} dark />}
+          {section.phones ? (
+            <Phones phones={section.phones} dark />
+          ) : (
+            section.shot && (
+              <div className="min-w-0">
+                <Shot shot={section.shot} dark />
+              </div>
+            )
+          )}
         </div>
       </section>
     );
