@@ -146,6 +146,15 @@ export type Iteration = {
   final?: boolean;
 };
 
+/** Two things side by side, and what each one can do. The point of it is
+ *  the row where the thing lower down the hierarchy wins. */
+export type Compare = {
+  columns: [string, string];
+  rows: { label: string; a: boolean; b: boolean }[];
+  /** The row to pick out — the one the section is actually about. */
+  tell?: string;
+};
+
 /** A story beat. It carries a mock, a panel, a preview table or a set of
  *  numbered cards — whichever the section needs. */
 export type Section = {
@@ -162,6 +171,8 @@ export type Section = {
   phones?: Phone[];
   /** Lettered problem / decision / why blocks, alternating left and right. */
   decisions?: Decision[];
+  /** A capability matrix, where the argument is what one side can't do. */
+  compare?: Compare;
   /** A swatch row above whatever else the section carries. */
   palette?: Swatch[];
   /** The abstract-to-concrete run of panels. */
@@ -491,7 +502,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     title: "Unified Transform",
     request: true,
     subtitle:
-      "Replacing two unequal tools with one — built on research that predicted the confusion before it ever shipped.",
+      "A redesign that began as a disagreement about hierarchy, settled with research rather than argument.",
     cards: [
       {
         label: "Role",
@@ -521,39 +532,14 @@ export const CASE_STUDIES: CaseStudy[] = [
         ],
       },
     ],
-    summary: {
-      kicker: "All in one",
-      body: "Why unify Basic, Advanced Transform, and code transform",
-      list: [
-        "reduce user confusion",
-        "more flexibility",
-        "greater scalability",
-      ],
-      panel: {
-        title: "How do you want to set up your transformations?",
-        subtitle: "One entry point. Every method lands in the same workspace.",
-        rows: [
-          {
-            title: "Transform with AI",
-            body: "Describe what you need — get a reviewable rule list with live preview.",
-          },
-          {
-            title: "Transform manually",
-            body: "Map fields yourself using the data mapper.",
-          },
-          {
-            title: "Code transform",
-            body: "Write Python for complex, multi-step logic.",
-          },
-        ],
-      },
-    },
     sections: [
       {
-        title: "Basic Transform",
+        id: "context",
+        kicker: "01 \u2014 Context",
+        title: "One good tool became a confusing hierarchy.",
         body: [
-          "When I joined Qualtrics in 2022, I owned Basic Transform — a task built to close a real gap: users ingesting data had no simple way to reshape it in-flight.",
-          "It shipped, and it worked. That success surfaced a harder problem: users wanted more complex, multi-field transformations. The default instinct from the team was to build a second, separate task, Advanced Transform.",
+          "I owned Basic Transform, a task built to close a real gap: people ingesting data had no simple way to reshape it in flight. I designed the original transformation set \u2014 number formatting, date formatting, case changes, prefixes and suffixes. It shipped, and it worked.",
+          "That success surfaced a harder problem. People wanted complex, multi-field transformations, not single simple ones. The default plan, including from our PM, was the move most teams make: build a second task, Advanced Transform, and position it as the grown-up version of the first.",
         ],
         shot: {
           src: "/basic-transform.png",
@@ -563,13 +549,86 @@ export const CASE_STUDIES: CaseStudy[] = [
         layout: "shot-left",
       },
       {
-        title: "One entry point, one workspace.",
+        id: "research",
+        kicker: "02 \u2014 Research",
+        title: "We tested the plan before it shipped.",
+        body: [
+          "In December 2025, before either task was redesigned, we ran a prototype study of an AI-assisted transformation concept. Five participants, spanning our internal delivery team and customer users. I led the research, with Leah Zhu-Ireland's support.",
+        ],
+        cards: [
+          {
+            num: "Finding 01",
+            title: "The split itself was the problem.",
+            body: "People wanted to check what needed transforming, try it manually, then reach for AI only if they got stuck. Two separate tasks meant fully exiting one to try the other.",
+          },
+          {
+            num: "Finding 02",
+            title: "The names didn't match what people expected.",
+            body: "Only one of the five guessed that Advanced Transform was where AI-assisted transformation lived.",
+          },
+          {
+            num: "Finding 03",
+            title: "People wanted their real data, not a sample file.",
+            body: "What they asked for was a fast before and after on real values, shown next to the rule being built.",
+          },
+          {
+            num: "Finding 04",
+            title: "Showing the formula built trust.",
+            body: "Even participants who had never written Python found the tool legible once they could see the underlying expression.",
+          },
+        ],
+      },
+      {
+        id: "ai",
+        kicker: "03 \u2014 AI in the process",
+        title: "AI got the study moving. The calls stayed mine.",
+        body: [
+          "We didn't have time for a full research cycle, so I used AI in two places. First, to mock up the prototype concepts we tested, since there was no time to build polished comps for a study we were standing up fast. Second, to synthesise the five sessions afterwards, clustering responses across transcripts so patterns surfaced in hours rather than weeks.",
+          "What it didn't do was decide what those patterns meant. Reading the one-in-five finding as a hierarchy problem rather than a labelling one, and building the case to leadership around it, was mine to make.",
+        ],
+        layout: "text",
+      },
+      {
+        id: "pivot-1",
+        kicker: "04 \u2014 Pivot 01",
+        title: "The advanced tool was the one thing people couldn't find.",
+        body: [
+          "Finding 02 was the moment the project changed direction. If only one in five people could say where the AI-assisted capability lived under the label \u201cAdvanced Transform\u201d, the hierarchy was failing at its only job: telling people where to go.",
+        ],
+        emphasis:
+          "Splitting the experience wasn't adding a click. It was hiding the one capability most worth finding.",
+        layout: "band",
+      },
+      {
+        id: "pivot-2",
+        kicker: "05 \u2014 Pivot 02",
+        title:
+          "A \u201cbasic\u201d tool that could out-perform its own \u201cadvanced\u201d version.",
+        body: [
+          "The second pivot came from engineering, not research. A technical constraint meant Advanced Transform would not be able to do certain things Basic Transform already could. That is a strange thing to ask anyone to accept: a hierarchy where the lower tier sometimes beats the one above it.",
+          "Once I saw that, the two-task plan stopped being a UX concern and became a structural one.",
+        ],
+        compare: {
+          columns: ["Basic", "Advanced"],
+          tell: "Multi-field concatenation",
+          rows: [
+            { label: "Rename and reformat a field", a: true, b: true },
+            { label: "Multi-field concatenation", a: true, b: false },
+            { label: "AI-assisted suggestions", a: false, b: true },
+            { label: "Conditional logic", a: false, b: true },
+          ],
+        },
+      },
+      {
+        id: "solution",
+        kicker: "06 \u2014 Solution",
+        title: "Two tasks become one workspace.",
         subtitle:
-          "Every path — AI, manual, or code — starts at the same modal and lands in the same split-pane workspace.",
+          "Every path \u2014 AI, manual, or code \u2014 starts at the same modal and lands in the same split-pane workspace.",
         panel: {
           title: "How do you want to set up your transformations?",
           subtitle:
-            "Choose a method — you can always start over if you change your mind.",
+            "Choose a method \u2014 you can always start over if you change your mind.",
           rows: [
             {
               title: "Transform with AI",
@@ -589,7 +648,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       {
         title: "See it work before you commit.",
         body: [
-          "Your real rows update next to every rule you write. No sample file to upload, no separate validation step — just your data, live, including the edge cases that usually slip through.",
+          "Your real rows update next to every rule you write. No sample file to upload, no separate validation step \u2014 just your data, live, including the edge cases that usually slip through.",
         ],
         preview: {
           label: "Live preview",
@@ -599,30 +658,32 @@ export const CASE_STUDIES: CaseStudy[] = [
             ["Tracy Sherwin", "21439885", "2025-10-15", "yes"],
             ["Jorge Lopez", "10233904", "2025-03-21", "no"],
           ],
-          chip: "catherine zeta-jones → Catherine Zeta-Jones",
+          chip: "catherine zeta-jones \u2192 Catherine Zeta-Jones",
         },
         layout: "shot-left",
       },
       {
-        title: "Built to be the only tool you reach for.",
+        id: "decisions",
+        kicker: "07 \u2014 Design decisions",
+        title: "Four principles, each answering a finding.",
         cards: [
           {
-            num: "01",
+            num: "01 \u00b7 answers finding 01",
             title: "No wrong door",
-            body: "Start manual, fall back to AI, or the reverse — without leaving the task.",
+            body: "Start manual, fall back to AI, or the reverse \u2014 without leaving the task.",
           },
           {
-            num: "02",
+            num: "02 \u00b7 answers finding 02",
             title: "One source of truth",
-            body: "A single transformation list, whether a rule came from AI, manual mapping, or code.",
+            body: "A single transformation list, whether a rule came from AI, manual mapping, or code. No more capability gap.",
           },
           {
-            num: "03",
+            num: "03 \u00b7 answers finding 04",
             title: "Progressive power",
-            body: "Three entry points — AI, manual, code — with the AI-generated formula always visible.",
+            body: "Three entry points \u2014 AI, manual, code \u2014 meeting people at their comfort level, with the formula always visible.",
           },
           {
-            num: "04",
+            num: "04 \u00b7 answers finding 03",
             title: "Always visible data",
             body: "A live preview sits permanently beside the rule list, not validated after the fact.",
           },
@@ -630,36 +691,41 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
     ],
     timeline: {
-      kicker: "Where it stands",
-      title: "In development, targeting Q4 2026",
+      kicker: "08 — How it got here",
+      title: "The redesign was the easy part.",
       steps: [
         {
           when: "Dec 2025",
-          title: "Prototype research",
-          body: "AI-assisted transformation study",
+          title: "Ran the prototype study",
+          body: "Confirmed the concern with evidence instead of opinion",
         },
         {
           when: "Late '25 – mid '26",
-          title: "Making the case",
-          body: "Fighting to get it prioritized",
+          title: "Made the case",
+          body: "Getting the time for it was the hard part",
         },
         {
           when: "May 2026",
           title: "Design lifecycle",
-          body: "Mockups, A/B comparisons, handoff",
+          body: "Mockups, A/B comparisons, handoff docs",
         },
-        { when: "Now", title: "In build", body: "Moving through engineering" },
+        {
+          when: "Mid 2026",
+          title: "In build",
+          body: "Through engineering, watching the capability gap close",
+        },
         {
           when: "Q4 2026",
-          title: "Target launch",
-          body: "Replaces Basic + Advanced",
+          title: "Shipped",
+          body: "Replaces the two-task plan entirely",
         },
       ],
       video: "/unified-transform.mp4",
     },
     reflection: {
-      kicker: "Reflection",
-      title: "What this project sharpened.",
+      kicker: "09 — Reflection",
+      title: "It shipped. The metrics haven't caught up yet.",
+      note: "It is early days, and there isn't enough usage yet to point to adoption or time-saved numbers with any confidence. What I can point to is the research that got it here, and the decisions it forced before a single screen was final.",
       cards: [
         {
           label: "01 — Advocating for research",

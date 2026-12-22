@@ -12,6 +12,7 @@ import {
   type Decision as DecisionType,
   type FactCard,
   type Gallery as GalleryType,
+  type Compare as CompareType,
   type Iteration as IterationType,
   type Phone as PhoneType,
   type Panel as PanelType,
@@ -403,6 +404,69 @@ function Gallery({ gallery }: { gallery: GalleryType }) {
         </figure>
       ))}
     </div>
+  );
+}
+
+/** Two things and what each can do. Built as a real table because that is
+ *  what it is, and because the row where the lower tier wins only reads as
+ *  absurd when you can run your eye down the column and see the gap. */
+function Compare({ compare, dark }: { compare: CompareType; dark?: boolean }) {
+  const line = dark ? "border-paper/15" : "border-ink/12";
+  const quiet = dark ? "text-paper/45" : "text-ink/45";
+  const yes = dark ? "text-spark" : "text-[#6d28d9]";
+
+  return (
+    <table className="mt-8 w-full border-collapse text-left dt:mt-10">
+      <caption className="sr-only">
+        {compare.columns[0]} compared with {compare.columns[1]}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col" className={`${LABEL} ${quiet} border-b ${line} pb-3 font-medium`}>
+            Capability
+          </th>
+          {compare.columns.map((col) => (
+            <th
+              key={col}
+              scope="col"
+              className={`${LABEL} ${quiet} w-[22%] border-b ${line} pb-3 text-center font-medium`}
+            >
+              {col}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {compare.rows.map((row) => {
+          const tell = row.label === compare.tell;
+          return (
+            <tr key={row.label}>
+              <th
+                scope="row"
+                className={`${COPY} border-b ${line} py-3.5 pr-4 font-normal ${
+                  tell ? "" : dark ? "text-paper/65" : "text-ink/65"
+                }`}
+              >
+                {row.label}
+              </th>
+              {[row.a, row.b].map((on, i) => (
+                <td
+                  key={compare.columns[i]}
+                  className={`${COPY} border-b ${line} py-3.5 text-center ${
+                    on ? yes : quiet
+                  }`}
+                >
+                  <span aria-hidden="true">{on ? "\u2713" : "\u2014"}</span>
+                  <span className="sr-only">
+                    {on ? "yes" : "no"}
+                  </span>
+                </td>
+              ))}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }
 
@@ -802,6 +866,7 @@ function Section({
   const fullWidth = !!(
     wide ||
     section.layout === "text" ||
+    section.compare ||
     section.iterations?.length ||
     section.cards?.length ||
     section.palette ||
@@ -859,7 +924,8 @@ function Section({
     // A dense landscape exhibit — a chart — is worth nothing at half the page,
     // so it asks for the full width and the copy runs underneath it. Every
     // other band keeps its mock beside the copy.
-    const exhibit = !section.phones && !!section.shot?.wide;
+    const exhibit =
+      !section.phones && (!!section.shot?.wide || !!section.compare);
 
     const bandHead = (
       <>
@@ -932,7 +998,11 @@ function Section({
           <div className={WRAP}>
             <div className={MEASURE_BAND}>{bandHead}</div>
             <div className="mt-[max(2.5rem,10vw)] dt:mt-12">
-              <Shot shot={section.shot!} dark />
+              {section.compare ? (
+                <Compare compare={section.compare} dark />
+              ) : (
+                <Shot shot={section.shot!} dark />
+              )}
             </div>
             <div className="mt-[max(2.5rem,10vw)] dt:mt-14">{bandBody}</div>
           </div>
@@ -971,6 +1041,19 @@ function Section({
         {kicker}
         {heading}
         {body && <div className="mt-4">{body}</div>}
+        {emphasis}
+        {note}
+      </section>
+    );
+  }
+
+  if (section.compare) {
+    return (
+      <section id={section.id} className={`${WRAP} ${pad} rise scroll-mt-20`}>
+        {kicker}
+        {heading}
+        {body && <div className="mt-4">{body}</div>}
+        <Compare compare={section.compare} />
         {emphasis}
         {note}
       </section>
