@@ -238,6 +238,7 @@ export type CaseStudy = {
   sections?: Section[];
   outcome?: {
     kicker?: string;
+    /** A newline breaks the line, so the number can stand on its own. */
     figure: string;
     caption: string;
     /** The supporting read, beside the figure rather than under it: how it
@@ -462,7 +463,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     ],
     outcome: {
       kicker: "05 \u2014 Outcome",
-      figure: "60% increase",
+      figure: "60%\nincrease",
       caption: "in workflows that ran successfully.",
       body: [
         "Measured over the first quarter after release, across the total user base \u2014 not a pilot group, and not a hand-picked segment.",

@@ -1466,7 +1466,7 @@ export default function CaseStudy({ study }: { study: CaseStudyType }) {
                 the qualifications are right there to be checked. */}
             <div className="mt-7 grid gap-[max(2rem,8vw)] dt:grid-cols-12 dt:items-end dt:gap-14">
               <div className="dt:col-span-5">
-                <p className="font-serif text-figure leading-[0.95] tracking-[-0.02em]">
+                <p className="whitespace-pre-line font-serif text-figure leading-[0.95] tracking-[-0.02em]">
                   {study.outcome.figure}
                 </p>
                 <p className="mt-4 font-sans text-[calc(var(--text-body)*1.35)] font-semibold leading-tight dt:mt-5 dt:text-[1.375rem]">
