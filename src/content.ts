@@ -583,8 +583,11 @@ export const CASE_STUDIES: CaseStudy[] = [
         kicker: "03 \u2014 AI in the process",
         title: "AI got the study moving. The calls stayed mine.",
         body: [
-          "We didn't have time for a full research cycle, so I used AI in two places. First, to mock up the prototype concepts we tested, since there was no time to build polished comps for a study we were standing up fast. Second, to synthesise the five sessions afterwards, clustering responses across transcripts so patterns surfaced in hours rather than weeks.",
-          "What it didn't do was decide what those patterns meant. Reading the one-in-five finding as a hierarchy problem rather than a labelling one, and building the case to leadership around it, was mine to make.",
+          "We didn't have time for a full research cycle, so I used AI in two places.",
+        ],
+        list: [
+          "To mock up the prototype concepts we tested, since there was no time to build polished prototypes in Figma to the depth we needed.",
+          "To synthesize the five sessions afterwards, clustering responses across transcripts to identify patterns quickly and effectively.",
         ],
         layout: "text",
       },

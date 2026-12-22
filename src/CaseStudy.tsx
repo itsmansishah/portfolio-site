@@ -1041,6 +1041,20 @@ function Section({
         {kicker}
         {heading}
         {body && <div className="mt-4">{body}</div>}
+
+        {/* Numbered off the band, the way the summary band counts its own
+            list: here the run is a count of things, not a set of beats. */}
+        {section.list && (
+          <ol className={`${COPY} ${MEASURE_WIDE} mt-5 space-y-3 text-ink/70`}>
+            {section.list.map((item, i) => (
+              <li key={item} className="flex gap-3">
+                <span className="shrink-0 text-ink/40">{i + 1}.</span>
+                {item}
+              </li>
+            ))}
+          </ol>
+        )}
+
         {emphasis}
         {note}
       </section>
