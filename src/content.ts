@@ -416,8 +416,6 @@ export const CASE_STUDIES: CaseStudy[] = [
           src: "/top20-tasks.png",
           label: "TOP_20_TASKS.PNG",
           wide: true,
-          caption:
-            "Amplitude, last 30 days. Execution counts removed and the tail of the task list blurred.",
         },
         layout: "band",
       },
