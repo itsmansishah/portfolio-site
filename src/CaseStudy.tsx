@@ -1200,12 +1200,18 @@ function ReflectionBlock({ reflection }: { reflection: ReflectionType }) {
       <ol className="mt-[max(1.75rem,7vw)] dt:mt-10">
         {reflection.cards.map((card) => (
           <li
-            key={card.label}
+            key={card.title}
             className="border-t border-ink/12 py-[max(1.25rem,5vw)] last:border-b dt:grid dt:grid-cols-12 dt:gap-10 dt:py-8"
           >
             <div className="dt:col-span-5">
-              <p className={`${LABEL} text-[#6d28d9]`}>{card.label}</p>
-              <p className="mt-2 font-serif text-[calc(var(--text-body)*1.7)] leading-snug tracking-[-0.01em] dt:text-[1.75rem]">
+              {card.label && (
+                <p className={`${LABEL} text-[#6d28d9]`}>{card.label}</p>
+              )}
+              <p
+                className={`font-serif text-[calc(var(--text-body)*1.7)] leading-snug tracking-[-0.01em] dt:text-[1.75rem] ${
+                  card.label ? "mt-2" : ""
+                }`}
+              >
                 {card.title}
               </p>
             </div>
@@ -1448,20 +1454,42 @@ export default function CaseStudy({ study }: { study: CaseStudyType }) {
 
       {study.timeline && <TimelineBand timeline={study.timeline} />}
 
-      {study.reflection && <ReflectionBlock reflection={study.reflection} />}
-
       {study.outcome && (
-        <section className="bg-[linear-gradient(180deg,#23333f_0%,#151e25_45%,#06080b_100%)] py-[max(3rem,12vw)] text-center text-paper dt:py-24">
+        <section className="bg-[linear-gradient(180deg,#23333f_0%,#151e25_45%,#06080b_100%)] py-[max(3rem,12vw)] text-paper dt:py-24">
           <div className={WRAP}>
-            <p className="mx-auto max-w-[46rem] font-serif text-figure leading-[1.1] tracking-[-0.02em] text-spark">
-              {study.outcome.figure} {study.outcome.caption}
-            </p>
-            <p className="mx-auto mt-8 max-w-[62ch] font-mono text-[clamp(0.95rem,4.2vw,2.6rem)] leading-relaxed text-white/80 hyphens-none dt:mt-10 dt:text-[1.15rem]">
-              {study.outcome.body}
-            </p>
+            {study.outcome.kicker && (
+              <p className={`${LABEL} text-spark`}>{study.outcome.kicker}</p>
+            )}
+
+            {/* The figure sits on the same baseline as the end of the read
+                beside it, so the number is the thing the eye lands on and
+                the qualifications are right there to be checked. */}
+            <div className="mt-7 grid gap-[max(2rem,8vw)] dt:grid-cols-12 dt:items-end dt:gap-14">
+              <div className="dt:col-span-5">
+                <p className="font-serif text-figure leading-[0.95] tracking-[-0.02em]">
+                  {study.outcome.figure}
+                </p>
+                <p className="mt-4 font-sans text-[calc(var(--text-body)*1.35)] font-semibold leading-tight dt:mt-5 dt:text-[1.375rem]">
+                  {study.outcome.caption}
+                </p>
+              </div>
+
+              <div className="dt:col-span-7">
+                {study.outcome.body.map((para, i) => (
+                  <p
+                    key={para.slice(0, 24)}
+                    className={`${COPY} text-paper/65 ${i ? "mt-4" : ""}`}
+                  >
+                    {para}
+                  </p>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
       )}
+
+      {study.reflection && <ReflectionBlock reflection={study.reflection} />}
 
       {(study.request || study.fullUrl) && (
         <div className={`${WRAP} py-[max(3.5rem,11vw)] text-center dt:py-24`}>

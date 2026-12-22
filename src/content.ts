@@ -201,7 +201,7 @@ export type Timeline = {
 export type Reflection = {
   kicker: string;
   title: string;
-  cards: { label: string; title: string; body: string }[];
+  cards: { label?: string; title: string; body: string }[];
   /** A quiet closing line under the cards. */
   note?: string;
 };
@@ -236,7 +236,14 @@ export type CaseStudy = {
     cta?: { label: string; url: string };
   };
   sections?: Section[];
-  outcome?: { figure: string; caption: string; body: string };
+  outcome?: {
+    kicker?: string;
+    figure: string;
+    caption: string;
+    /** The supporting read, beside the figure rather than under it: how it
+     *  was measured first, then the numbers that back it. */
+    body: string[];
+  };
   timeline?: Timeline;
   reflection?: Reflection;
 };
@@ -454,9 +461,28 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
     ],
     outcome: {
+      kicker: "05 \u2014 Outcome",
       figure: "60% increase",
-      caption: "in successful workflow executions.",
-      body: "By lowering the barrier to entry and replacing click-by-click friction with an AI assistant, Describe to Design successfully transformed an intimidating feature into an everyday tool.",
+      caption: "in workflows that ran successfully.",
+      body: [
+        "Measured over the first quarter after release, across the total user base \u2014 not a pilot group, and not a hand-picked segment.",
+        "Support tickets for the workflow platform fell 30%, and average build time halved.",
+      ],
+    },
+    reflection: {
+      kicker: "06 \u2014 Reflection",
+      title: "What it changed about how I work.",
+      cards: [
+        {
+          title: "Bring the usage data to the scoping meeting, not after it.",
+          body: "I pulled the Amplitude numbers only once engineering mentioned they can only commit to the 5 tasks at first, which brought up a scoping question late into the process.",
+        },
+        {
+          title:
+            "Nobody was afraid of the AI. They were afraid of not being asked.",
+          body: "Not one participant objected to an assistant touching live customer workflows. The objection was always about sequence. That moved the design problem from accuracy to consent, which is a far easier thing to build for.",
+        },
+      ],
     },
   },
   {
