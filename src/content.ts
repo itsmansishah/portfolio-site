@@ -447,8 +447,8 @@ export const CASE_STUDIES: CaseStudy[] = [
           "D2D lays down the whole foundational skeleton — trigger, conditions, tasks — and a power user can still take it apart and do it by hand.",
         ],
         shot: {
-          src: "/mock-workflow-canvas.png",
-          label: "WORKFLOW_CANVAS.PNG",
+          src: "/d2d-deploy.mp4",
+          label: "The assistant building a workflow on the canvas",
         },
         layout: "wide",
       },

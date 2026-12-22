@@ -82,15 +82,28 @@ function Shot({
     );
 
   if (shot.src && !failed) {
-    const img = (
+    const outline =
+      shot.frame === "outline"
+        ? "rounded-md border border-ink/15 bg-ink/[0.03] p-1.5"
+        : "";
+
+    // A recording is a shot like any other: it takes the same frames and the
+    // same layouts, and falls back to the labelled placeholder if the browser
+    // can't decode it. LazyClip holds it until it's scrolled to.
+    const img = /\.(mp4|webm|mov)$/i.test(shot.src) ? (
+      <LazyClip
+        src={shot.src}
+        title={shot.label}
+        className={`w-full rounded-xl ${
+          dark ? "border border-paper/15" : "border border-ink/12"
+        } ${outline}`}
+        onError={() => setFailed(true)}
+      />
+    ) : (
       <img
         src={shot.src}
         alt={shot.label}
-        className={`w-full ${
-          shot.frame === "outline"
-            ? "rounded-md border border-ink/15 bg-ink/[0.03] p-1.5"
-            : ""
-        }`}
+        className={`w-full ${outline}`}
         onError={() => setFailed(true)}
       />
     );
