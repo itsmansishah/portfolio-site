@@ -1115,16 +1115,22 @@ export const ABOUT = {
     cards: [
       {
         title: "Marathon Training",
-        body: "Most of my ideas don’t happen at my desk. They happen a few miles into a run, exhibit A: ",
+        image: { src: "/about-marathon.webp", alt: "Running the Chicago Marathon" },
         link: { label: "race receipts", to: "/races" },
       },
       {
         title: "Knitting",
-        body: "Knitting forces me to slow down whether I want to or not. I'm counting stitches a few dozen times, figuring out shaping, trying to plan a whole other project when I am only a fraction of the way through with the first one.",
+        image: {
+          src: "/about-knitting.webp",
+          alt: "Mansi taking a photo among autumn trees",
+        },
       },
       {
         title: "Ice Cream Hunts",
-        body: "Long coffee walks through neighborhoods I don’t know yet, usually ending with me googling “ice cream near me” for the hundredth time. Always accepting recommendations.",
+        image: {
+          src: "/about-icecream.webp",
+          alt: "Eating a scoop of ice cream on a tree-lined street",
+        },
       },
     ],
   },

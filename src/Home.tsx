@@ -502,25 +502,34 @@ function AboutView() {
         <p className={`${LABEL} text-ink/45`}>{ABOUT.grounded.title}</p>
         <div className="mt-[max(1.25rem,5vw)] grid gap-[max(0.875rem,3.7vw)] dt:mt-6 dt:grid-cols-3 dt:gap-5">
           {ABOUT.grounded.cards.map((card) => (
-            <article
+            // A polaroid: an even margin on three sides and a deeper one
+            // under the picture, where the caption is written.
+            <figure
               key={card.title}
-              className="flex min-w-0 flex-col rounded-xl border border-ink/12 bg-white p-[max(18px,4.8vw)] dt:p-6"
+              className="m-0 min-w-0 rounded-sm bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_8px_20px_rgba(0,0,0,0.08)]"
             >
-              <h3 className="font-serif text-[clamp(1.35rem,5.8vw,3.5rem)] leading-tight tracking-[-0.02em] dt:text-[1.5rem]">
-                {card.title}
-              </h3>
-              <p className="mt-3 font-mono text-body leading-relaxed text-ink/65">
-                {card.body}
+              <img
+                src={card.image.src}
+                alt={card.image.alt}
+                loading="lazy"
+                className="aspect-square w-full bg-ink/[0.04] object-cover"
+              />
+              <figcaption className="px-1 pb-1 pt-3.5">
+                <h3 className="font-serif text-[clamp(1.2rem,4.8vw,3rem)] leading-tight tracking-[-0.01em] dt:text-[1.375rem]">
+                  {card.title}
+                </h3>
                 {"link" in card && card.link ? (
-                  <Link
-                    to={card.link.to}
-                    className="border-b border-ink/30 text-ink hover:opacity-60"
-                  >
-                    {card.link.label}
-                  </Link>
+                  <p className={`${LABEL} mt-1.5 text-ink/45`}>
+                    <Link
+                      to={card.link.to}
+                      className="border-b border-ink/25 hover:text-ink"
+                    >
+                      {card.link.label}
+                    </Link>
+                  </p>
                 ) : null}
-              </p>
-            </article>
+              </figcaption>
+            </figure>
           ))}
         </div>
       </div>
